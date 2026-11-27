@@ -1,0 +1,3552 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KDN.sozial Vordruck-Lernstudio · Velocity &amp; VS-Code-Diagnose</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --content: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --code-foreground: #0f172a;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #0284c7;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0369a1;
+      --chart-2: #15803d;
+      --chart-4: #b45309;
+    }
+    [data-theme="dark"] {
+      --background: #0f172a;
+      --card: #1e293b;
+      --content: #0b1220;
+      --sidebar: #162033;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #334155;
+      --secondary-foreground: #f1f5f9;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #4ade80;
+      --chart-4: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      background-color: var(--background);
+      color: var(--foreground);
+      margin: 0;
+      padding: 0;
+    }
+    .soft-primary {
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .soft-success {
+      background-color: color-mix(in srgb, var(--success) 12%, transparent);
+      border-color: color-mix(in srgb, var(--success) 32%, transparent);
+    }
+    .soft-warning {
+      background-color: color-mix(in srgb, var(--warning) 12%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+    .soft-error {
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .soft-accent {
+      background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+      border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      tab-size: 2;
+      line-height: 1.55;
+      color: var(--code-foreground);
+      background-color: var(--content);
+    }
+
+    /* VS Code Style Editor Shell */
+    .vscode-shell {
+      position: relative;
+      display: flex;
+      height: 310px;
+      min-height: 220px;
+      background-color: var(--content, #ffffff);
+      border: 1.5px solid var(--border, #cbd5e1);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 21px;
+    }
+    .vscode-shell:focus-within {
+      border-color: var(--primary, #2563eb);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, #2563eb) 22%, transparent);
+    }
+    .vscode-gutter {
+      width: 48px;
+      flex-shrink: 0;
+      background-color: var(--sidebar, #f1f5f9);
+      border-right: 1px solid var(--border, #cbd5e1);
+      padding: 10px 0;
+      overflow: hidden;
+      user-select: none;
+      text-align: right;
+      color: var(--muted-foreground, #64748b);
+      font-size: 12px;
+      line-height: 21px;
+    }
+    .gutter-line {
+      height: 21px;
+      padding: 0 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      border-left: 3px solid transparent;
+    }
+    .gutter-line.is-active {
+      color: var(--primary, #1d4ed8);
+      font-weight: 700;
+      background-color: color-mix(in srgb, var(--primary, #2563eb) 12%, transparent);
+      border-left-color: var(--primary, #2563eb);
+    }
+    .gutter-line.has-error {
+      background-color: color-mix(in srgb, var(--error, #dc2626) 16%, transparent);
+      color: var(--error, #dc2626);
+      border-left-color: var(--error, #dc2626);
+    }
+    .gutter-line.has-warning {
+      background-color: color-mix(in srgb, var(--warning, #d97706) 16%, transparent);
+      color: var(--warning, #b45309);
+      border-left-color: var(--warning, #d97706);
+    }
+    .gutter-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .vscode-editor-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .vscode-highlight,
+    .vscode-textarea {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 10px 12px;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 21px;
+      letter-spacing: 0;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+    .vscode-highlight {
+      pointer-events: none;
+      color: var(--foreground, #0f172a);
+      background: transparent;
+      z-index: 1;
+    }
+    .vscode-textarea {
+      background: transparent;
+      color: var(--foreground, #0f172a);
+      -webkit-text-fill-color: transparent;
+      caret-color: var(--primary, #1d4ed8);
+      resize: none;
+      outline: none;
+      z-index: 2;
+    }
+    .vscode-textarea::selection {
+      background-color: color-mix(in srgb, var(--primary, #2563eb) 28%, transparent);
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Syntax Tokens (High-contrast in both Light & Dark themes) */
+    .tok-dir { color: var(--primary, #1d4ed8); }
+    .tok-var { color: var(--chart-1, #0369a1); }
+    .tok-str { color: var(--chart-2, #15803d); }
+    .tok-num { color: var(--chart-4, #b45309); }
+    .tok-com { color: var(--muted-foreground, #64748b); }
+    .tok-err {
+      text-decoration: underline wavy var(--error, #dc2626);
+      text-underline-offset: 3px;
+      background-color: color-mix(in srgb, var(--error, #dc2626) 15%, transparent);
+      border-radius: 2px;
+    }
+    .tok-warn {
+      text-decoration: underline wavy var(--warning, #d97706);
+      text-underline-offset: 3px;
+      background-color: color-mix(in srgb, var(--warning, #d97706) 15%, transparent);
+      border-radius: 2px;
+    }
+    .line-bg-active {
+      display: inline-block;
+      min-width: 100%;
+      background-color: color-mix(in srgb, var(--primary, #2563eb) 9%, transparent);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary, #2563eb) 18%, transparent),
+                  inset 0 -1px 0 color-mix(in srgb, var(--primary, #2563eb) 18%, transparent);
+    }
+    .line-bg-err {
+      display: inline-block;
+      min-width: 100%;
+      background-color: color-mix(in srgb, var(--error, #dc2626) 10%, transparent);
+    }
+    .line-bg-warn {
+      display: inline-block;
+      min-width: 100%;
+      background-color: color-mix(in srgb, var(--warning, #d97706) 10%, transparent);
+    }
+
+    /* Autocomplete Popup */
+    .ac-popup {
+      position: absolute;
+      left: 54px;
+      right: 12px;
+      bottom: 8px;
+      z-index: 20;
+      max-height: 155px;
+      overflow-y: auto;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 16%, transparent);
+    }
+
+    .letter-paper {
+      background-color: var(--content);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--foreground) 6%, transparent);
+    }
+    .unresolved-token {
+      background-color: color-mix(in srgb, var(--warning) 24%, transparent);
+      border-bottom: 2px dashed var(--warning);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    .btn-hover {
+      transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease, opacity 140ms ease;
+    }
+    .btn-hover:active {
+      transform: scale(0.98);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobileMenuBtn" type="button" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] btn-hover" aria-label="Lektionen öffnen">
+          ☰
+        </button>
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+          V
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate leading-tight">
+            KDN.sozial Vordruck-Lernstudio
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            Velocity-Programmierung · 6 Sozialamt-Datensätze · Live-Fehlerdiagnose
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Progress Pill -->
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)] text-xs">
+          <span class="text-[var(--muted-foreground)] hidden sm:inline">Fortschritt</span>
+          <span id="progressText" class="font-semibold tabular-nums">0 / 9</span>
+          <div class="w-14 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="progressBar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Coach Mode Toggle -->
+        <button id="coachToggleBtn" type="button" class="btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer">
+          <span id="coachDot" class="w-2 h-2 rounded-full"></span>
+          <span>Coach-Tipps</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer" title="Hell- / Dunkelmodus umschalten">
+          <span id="themeToggleLabel">🌙 Dunkel</span>
+        </button>
+
+        <!-- Cheat Sheet -->
+        <button id="cheatsheetBtn" type="button" class="btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+          <span>Spickzettel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto flex min-w-0 relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" class="hidden fixed inset-0 z-30 bg-black/40 lg:hidden"></div>
+
+    <!-- Left Lesson Sidebar -->
+    <aside id="lessonSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 border-r border-[var(--border)] bg-[var(--sidebar)] transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col">
+      <div class="p-3.5 border-b border-[var(--border)] flex items-center justify-between lg:hidden">
+        <span class="text-sm font-semibold">Lernpfad</span>
+        <button id="closeSidebarBtn" type="button" class="w-7 h-7 rounded-md border border-[var(--border)] text-xs">✕</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto custom-scroll flex-1 space-y-4">
+        <div>
+          <div class="px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Tag 1 · Grundlagen &amp; Logik
+          </div>
+          <nav id="navDay1" class="space-y-1"></nav>
+        </div>
+
+        <div>
+          <div class="px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Tag 2 · Bausteine, Listen &amp; Makros
+          </div>
+          <nav id="navDay2" class="space-y-1"></nav>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border)]">
+          <div class="px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Freies Üben
+          </div>
+          <nav id="navSandbox" class="space-y-1"></nav>
+        </div>
+      </div>
+
+      <div class="p-3 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+        <span>Lokal gespeichert</span>
+        <button id="resetProgressBtn" type="button" class="text-xs underline hover:text-[var(--foreground)] cursor-pointer">
+          Zurücksetzen
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-3 sm:p-5 space-y-4">
+
+      <!-- Lesson Header & Explanation Card -->
+      <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="lessonBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border soft-primary text-[var(--primary)]">
+                Lektion 1
+              </span>
+              <span id="lessonStatusBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border soft-success text-[var(--success)]">
+                ✓ Geschafft
+              </span>
+            </div>
+            <h2 id="lessonTitle" class="text-lg sm:text-xl font-semibold tracking-tight"></h2>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="prevLessonBtn" type="button" class="btn-hover px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--secondary)] disabled:opacity-40 cursor-pointer">
+              ← Zurück
+            </button>
+            <button id="nextLessonBtn" type="button" class="btn-hover px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:bg-[var(--secondary)] disabled:opacity-40 cursor-pointer">
+              Weiter →
+            </button>
+          </div>
+        </div>
+
+        <p id="lessonIntro" class="text-sm leading-relaxed text-[var(--foreground)]"></p>
+
+        <!-- Syntax Example Strip -->
+        <div id="lessonExampleBox" class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs space-y-1.5">
+          <div class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">So sieht das Muster aus</div>
+          <pre id="lessonExampleCode" class="code-area m-0 overflow-x-auto whitespace-pre-wrap text-xs"></pre>
+        </div>
+
+        <!-- Coach Panel -->
+        <div id="coachPanel" class="hidden rounded-lg border soft-accent p-3.5 space-y-2.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold flex items-center gap-1.5 text-[var(--foreground)]">
+              <span>🧭 Tipps für dich als Lernbegleiter:in</span>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">Für euch beim gemeinsamen Erklären</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+            <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">Alltags-Erklärung</div>
+              <p id="coachAnalogy" class="text-[var(--muted-foreground)] leading-relaxed m-0"></p>
+            </div>
+            <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">Typische Stolperfalle</div>
+              <p id="coachPitfall" class="text-[var(--muted-foreground)] leading-relaxed m-0"></p>
+            </div>
+            <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
+              <div class="font-semibold text-[var(--foreground)]">Gemeinsame Rückfrage</div>
+              <p id="coachQuestion" class="text-[var(--muted-foreground)] leading-relaxed m-0"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task Card -->
+        <div id="taskBox" class="rounded-lg border soft-primary p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Eure Aufgabe</span>
+            <span class="text-xs text-[var(--muted-foreground)]">Tipp: Schaltet rechts alle Musterfälle durch!</span>
+          </div>
+          <p id="lessonTask" class="text-sm font-medium leading-relaxed m-0"></p>
+          <ul id="lessonGoals" class="m-0 pl-0 list-none space-y-1 pt-1 text-xs"></ul>
+        </div>
+      </section>
+
+      <!-- Interactive Split Workspace: VS-Code Editor Left + Live Bescheid Right -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT: VS-Code-Style Velocity Editor + Problems Panel -->
+        <div class="xl:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col min-w-0">
+          <!-- Editor Toolbar -->
+          <div class="px-3.5 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Vordruck-Editor (VTL)</span>
+              <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">· Tipp: <code class="font-mono">$</code> oder <code class="font-mono">#</code> für Vorschläge</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-snippet="#if($)\n  \n#end" class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">#if</button>
+              <button type="button" data-snippet="#else\n  " class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">#else</button>
+              <button type="button" data-snippet="#set($name = )" class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">#set</button>
+              <button type="button" data-snippet="#foreach($m in $haushalt)\n  $foreach.count. $m.vorname $m.nachname\n#end" class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">#foreach</button>
+              <button type="button" data-snippet="#macro(baustein $wert)\n  $wert\n#end" class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">#macro</button>
+              <button type="button" data-snippet="$!person." class="snippet-btn btn-hover px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] font-mono text-xs cursor-pointer">$!</button>
+            </div>
+          </div>
+
+          <!-- Clickable KDN.sozial Data Fields -->
+          <div class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[var(--muted-foreground)] shrink-0">Feld einfügen:</span>
+              <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" id="fieldGroupTabs"></div>
+            </div>
+            <div id="fieldChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- VS-Code Style Editor with Gutter, Highlighting, Squiggly Underlines & Autocomplete -->
+          <div class="p-3 bg-[var(--sidebar)]">
+            <div class="vscode-shell" id="vscodeShell">
+              <div id="editorGutter" class="vscode-gutter" aria-hidden="true"></div>
+              <div class="vscode-editor-wrap">
+                <pre id="editorHighlight" class="vscode-highlight custom-scroll" aria-hidden="true"></pre>
+                <textarea
+                  id="velocityEditor"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  class="vscode-textarea custom-scroll"
+                  placeholder="Schreibt hier euren Velocity-Vordruck..."
+                ></textarea>
+              </div>
+              <div id="acPopup" class="ac-popup hidden custom-scroll"></div>
+            </div>
+
+            <!-- VS-Code Style Status Bar -->
+            <div class="mt-2 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="flex items-center gap-3">
+                <span id="statusErrors" class="font-medium tabular-nums">✕ 0 Fehler</span>
+                <span id="statusWarnings" class="font-medium tabular-nums">⚠ 0 Hinweise</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono">
+                <span id="statusCursor">Z. 1, Sp. 1</span>
+                <span class="hidden sm:inline">Velocity (VTL)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VS-Code Problems Panel (Clickable lines + 1-Click Quick-Fixes) -->
+          <div id="problemsPanel" class="border-t border-[var(--border)] bg-[var(--card)]">
+            <div class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                Probleme &amp; Live-Diagnose <span id="problemsCountBadge" class="ml-1 px-1.5 py-0.5 rounded-full bg-[var(--content)] border border-[var(--border)] tabular-nums">0</span>
+              </span>
+              <span class="text-xs text-[var(--muted-foreground)]">Klick springt direkt zur Zeile</span>
+            </div>
+            <div id="problemsList" class="max-h-40 overflow-y-auto custom-scroll divide-y divide-[var(--border)] text-xs"></div>
+          </div>
+
+          <!-- Editor Action Row -->
+          <div class="px-3.5 py-2.5 border-t border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="checkBtn" type="button" class="btn-hover px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                Aufgabe prüfen
+              </button>
+              <button id="hintBtn" type="button" class="btn-hover px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                Hinweis
+              </button>
+              <button id="solutionBtn" type="button" class="btn-hover px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)] text-xs font-medium cursor-pointer">
+                Musterlösung
+              </button>
+            </div>
+            <button id="resetLessonBtn" type="button" class="btn-hover px-2.5 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              Startcode laden
+            </button>
+          </div>
+
+          <!-- Lesson Check Feedback Area -->
+          <div id="feedbackContainer" class="hidden px-3.5 py-3 border-t border-[var(--border)] space-y-2 text-xs"></div>
+        </div>
+
+        <!-- RIGHT: 6 Musterfälle + Live Bescheid Preview -->
+        <div class="xl:col-span-6 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col min-w-0">
+          <!-- Case Tabs -->
+          <div class="px-3.5 py-2.5 border-b border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Live-Vorschau · 6 Musterfälle</span>
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
+                <button id="viewLetterBtn" type="button" class="px-2.5 py-1 rounded-md font-medium cursor-pointer">Bescheid</button>
+                <button id="viewRawBtn" type="button" class="px-2.5 py-1 rounded-md font-medium cursor-pointer">Rohtext</button>
+                <button id="viewDataBtn" type="button" class="px-2.5 py-1 rounded-md font-medium cursor-pointer">Falldaten</button>
+              </div>
+            </div>
+            <div id="caseSwitcher" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+          </div>
+
+          <!-- Active Case Summary Strip -->
+          <div id="caseSummaryStrip" class="px-3.5 py-2 border-b border-[var(--border)] bg-[var(--sidebar)] text-xs text-[var(--muted-foreground)]"></div>
+
+          <!-- Preview Canvas -->
+          <div class="p-3.5 sm:p-4 bg-[var(--sidebar)] min-h-[410px]">
+            <!-- View 1: Realistic Bescheid Letter -->
+            <div id="letterView" class="letter-paper rounded-lg p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Stadt Musterstadt</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">Fachbereich Soziales · Team LMG / FMG.soz</div>
+                </div>
+                <div class="text-right text-xs text-[var(--muted-foreground)] space-y-0.5">
+                  <div>Aktenzeichen: <span id="hdrAz" class="font-mono text-[var(--foreground)]"></span></div>
+                  <div>Datum: <span id="hdrDate" class="text-[var(--foreground)]"></span></div>
+                </div>
+              </div>
+
+              <div class="text-xs text-[var(--muted-foreground)] leading-snug">
+                <div id="hdrRecipient" class="font-medium text-[var(--foreground)]"></div>
+                <div id="hdrAddress"></div>
+              </div>
+
+              <div id="letterBody" class="text-sm leading-relaxed whitespace-pre-wrap break-words min-h-[190px] pt-1"></div>
+
+              <div class="pt-4 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap justify-between gap-2">
+                <span>Im Auftrag: <span id="hdrClerk" class="text-[var(--foreground)]"></span></span>
+                <span>Durchwahl: <span id="hdrPhone" class="text-[var(--foreground)]"></span></span>
+              </div>
+            </div>
+
+            <!-- View 2: Raw Text Output -->
+            <div id="rawView" class="hidden rounded-lg border border-[var(--border)] bg-[var(--content)] p-4">
+              <div class="text-xs text-[var(--muted-foreground)] mb-2">Exakte Textausgabe der Velocity-Engine (inkl. Leerzeilen):</div>
+              <pre id="rawOutput" class="code-area m-0 whitespace-pre-wrap break-words text-xs min-h-[260px]"></pre>
+            </div>
+
+            <!-- View 3: Active Case Data Inspector -->
+            <div id="dataView" class="hidden rounded-lg border border-[var(--border)] bg-[var(--content)] p-4 space-y-3 text-xs">
+              <div class="text-[var(--muted-foreground)]">
+                Diese Daten und Listen liefert <strong>KDN.sozial</strong> für den ausgewählten Musterfall an den Vordruck:
+              </div>
+              <div id="dataInspectorContent" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Cheat Sheet Modal -->
+  <div id="cheatsheetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="w-full max-w-3xl max-h-[85vh] rounded-xl border border-[var(--border)] bg-[var(--card)] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold m-0">Velocity-Spickzettel für KDN.sozial Vordrucke</h3>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">Alle wichtigen Befehle, Listen &amp; Makros auf einen Blick</p>
+        </div>
+        <button id="closeCheatsheetBtn" type="button" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">1. Platzhalter &amp; Silent-Notation</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">$person.vorname
+$!person.titel
+$!{person.vorname}</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Das <code>!</code> verhindert, dass leere Felder als roher Code im Brief stehen.</p>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">2. Bedingungen (#if / #else)</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">#if($person.anrede == "Frau")
+  Sehr geehrte Frau $person.nachname,
+#else
+  Sehr geehrter Herr $person.nachname,
+#end</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Vergleich immer mit <code>==</code> (nicht <code>=</code>) und immer mit <code>#end</code> schließen!</p>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">3. Rechnen &amp; Runden (#set, $math, $number)</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">#set($gesamt = $bedarf.regelsatz + $bedarf.kdu)
+#set($gerundet = $math.roundTo(2, $wert))
+Betrag: $number.currency($gesamt)</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Bei <code>#set</code> links einen eigenen Namen ohne Punkt verwenden.</p>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">4. Listen (#foreach)</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">#foreach($e in $einkuenfte)
+  $foreach.count. $e.art: $number.currency($e.betrag)
+#end</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Listen in den Fällen: <code>$haushalt</code>, <code>$einkuenfte</code>, <code>$leistungen</code>, <code>$fall.fehlendeUnterlagen</code>.</p>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">5. Makros (#macro – wie „def“)</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">#macro(zeile $label $euro)
+- $label: $number.currency($euro)
+#end
+#zeile("Regelsatz" $bedarf.regelsatz)</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Parameter werden mit Leerzeichen getrennt und geben Text direkt aus.</p>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1.5">
+            <div class="font-semibold text-sm">6. Optionale Bausteine &amp; Kommentare</div>
+            <pre class="code-area m-0 whitespace-pre-wrap">#if($fall.unterlagenFehlen)
+  #parse("hinweis_mitwirkung")
+#end
+#parse("rechtsbehelfsbelehrung")
+## Kommentar (erscheint nicht im Brief)</pre>
+            <p class="text-[var(--muted-foreground)] m-0">Bausteine: <code>rechtsbehelfsbelehrung</code>, <code>hinweis_mitwirkung</code>, <code>hinweis_betreuer</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 6 REALISTISCHE SOZIALAMT-MUSTERFÄLLE MIT REICHHALTIGEN LISTEN
+    // =========================================================================
+    const TEST_CASES = [
+      {
+        id: "mueller",
+        shortName: "Fall A: Fr. Dr. Müller",
+        tag: "SGB XII · Bewilligung",
+        summary: "Alleinlebend (1 Pers.), Titel „Dr.“, 2 Renten-Einkünfte (620 €), 3 Leistungspositionen → Bewilligung (433,00 €)",
+        data: {
+          fall: {
+            aktenzeichen: "50-SGB12-2026-0418",
+            rechtskreis: "SGB XII",
+            kapitel: "4. Kapitel (Grundsicherung im Alter)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 30.11.2027",
+            sachbearbeiter: "Sabine Kowalski",
+            durchwahl: "0231 / 50-2418",
+            unterlagenFehlen: false,
+            fehlendeUnterlagen: []
+          },
+          person: {
+            anrede: "Frau",
+            titel: "Dr.",
+            vorname: "Elke",
+            nachname: "Müller",
+            geburtsdatum: "14.03.1956",
+            alter: 70,
+            strasse: "Lindenallee 12",
+            plz: "44137",
+            ort: "Dortmund"
+          },
+          betreuer: null,
+          bedarf: {
+            regelsatz: 563,
+            kdu: 490,
+            mehrbedarf: 0,
+            einkommen: 620
+          },
+          haushalt: [
+            { vorname: "Elke", nachname: "Müller", rolle: "Antragstellerin", geburtsdatum: "14.03.1956", alter: 70, regelsatz: 563 }
+          ],
+          einkuenfte: [
+            { art: "Altersrente (DRV)", betrag: 520, anrechenbar: true },
+            { art: "Betriebsrente", betrag: 100, anrechenbar: true }
+          ],
+          leistungen: [
+            { titel: "Regelbedarf (Stufe 1)", betrag: 563, kategorie: "Regelbedarf" },
+            { titel: "Kaltmiete inkl. Nebenkosten", betrag: 390, kategorie: "KdU" },
+            { titel: "Heizkosten (Gas)", betrag: 100, kategorie: "KdU" }
+          ]
+        }
+      },
+      {
+        id: "almansoor",
+        shortName: "Fall B: Fam. Al-Mansoor",
+        tag: "AsylbLG · 3 Pers.",
+        summary: "Familie (3 Pers., 1 Kind), kein Titel, 0 Einkünfte (leere Liste), 2 fehlende Unterlagen → Bewilligung (1.920,00 €)",
+        data: {
+          fall: {
+            aktenzeichen: "50-ASYL-2026-1192",
+            rechtskreis: "AsylbLG",
+            kapitel: "Grundleistungen (§ 3 AsylbLG)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 31.05.2027",
+            sachbearbeiter: "Sabine Kowalski",
+            durchwahl: "0231 / 50-2418",
+            unterlagenFehlen: true,
+            fehlendeUnterlagen: ["Aktuelle Mietbescheinigung", "Kontoauszüge der letzten 3 Monate"]
+          },
+          person: {
+            anrede: "Herr",
+            titel: null,
+            vorname: "Amir",
+            nachname: "Al-Mansoor",
+            geburtsdatum: "08.09.1988",
+            alter: 38,
+            strasse: "Westfalendamm 84",
+            plz: "44141",
+            ort: "Dortmund"
+          },
+          betreuer: null,
+          bedarf: {
+            regelsatz: 1180,
+            kdu: 740,
+            mehrbedarf: 0,
+            einkommen: 0
+          },
+          haushalt: [
+            { vorname: "Amir", nachname: "Al-Mansoor", rolle: "Antragsteller", geburtsdatum: "08.09.1988", alter: 38, regelsatz: 413 },
+            { vorname: "Layla", nachname: "Al-Mansoor", rolle: "Ehepartnerin", geburtsdatum: "22.04.1991", alter: 35, regelsatz: 413 },
+            { vorname: "Tariq", nachname: "Al-Mansoor", rolle: "Kind", geburtsdatum: "11.07.2019", alter: 7, regelsatz: 354 }
+          ],
+          einkuenfte: [],
+          leistungen: [
+            { titel: "Grundleistungen Erwachsene (2x)", betrag: 826, kategorie: "Regelbedarf" },
+            { titel: "Grundleistungen Kind (6–13 J.)", betrag: 354, kategorie: "Regelbedarf" },
+            { titel: "Unterkunft (Kaltmiete)", betrag: 610, kategorie: "KdU" },
+            { titel: "Heizkostenpauschale", betrag: 130, kategorie: "KdU" }
+          ]
+        }
+      },
+      {
+        id: "weber",
+        shortName: "Fall C: Hr. Weber",
+        tag: "SGB XII · Ablehnung",
+        summary: "Mit gesetzl. Betreuerin, 2 Einkünfte (1.250 € > 1.013 € Bedarf) → Ablehnung + Betreuer-Abdruck",
+        data: {
+          fall: {
+            aktenzeichen: "50-SGB12-2026-0873",
+            rechtskreis: "SGB XII",
+            kapitel: "3. Kapitel (Hilfe zum Lebensunterhalt)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 31.05.2027",
+            sachbearbeiter: "Sabine Kowalski",
+            durchwahl: "0231 / 50-2418",
+            unterlagenFehlen: false,
+            fehlendeUnterlagen: []
+          },
+          person: {
+            anrede: "Herr",
+            titel: null,
+            vorname: "Thomas",
+            nachname: "Weber",
+            geburtsdatum: "03.11.1972",
+            alter: 54,
+            strasse: "Rheinische Straße 45",
+            plz: "44137",
+            ort: "Dortmund"
+          },
+          betreuer: {
+            anrede: "Frau",
+            name: "Petra Lindner",
+            kanzlei: "Betreuungsbüro Lindner",
+            telefon: "0231 / 912340"
+          },
+          bedarf: {
+            regelsatz: 563,
+            kdu: 450,
+            mehrbedarf: 0,
+            einkommen: 1250
+          },
+          haushalt: [
+            { vorname: "Thomas", nachname: "Weber", rolle: "Antragsteller", geburtsdatum: "03.11.1972", alter: 54, regelsatz: 563 }
+          ],
+          einkuenfte: [
+            { art: "Erwerbsminderungsrente", betrag: 950, anrechenbar: true },
+            { art: "Minijob (anrechenbarer Teil)", betrag: 300, anrechenbar: true }
+          ],
+          leistungen: [
+            { titel: "Regelbedarf (Stufe 1)", betrag: 563, kategorie: "Regelbedarf" },
+            { titel: "Kaltmiete", betrag: 360, kategorie: "KdU" },
+            { titel: "Heiz- & Nebenkosten", betrag: 90, kategorie: "KdU" }
+          ]
+        }
+      },
+      {
+        id: "demir",
+        shortName: "Fall D: Fam. Demir",
+        tag: "SGB XII · 5 Pers.!",
+        summary: "Großfamilie (5 Pers., 3 Kinder), 3 Einkunftsarten (inkl. 1 anrechnungsfrei!), 5 Leistungen, 4 fehlende Nachweise",
+        data: {
+          fall: {
+            aktenzeichen: "50-SGB12-2026-1540",
+            rechtskreis: "SGB XII",
+            kapitel: "3. Kapitel (Hilfe zum Lebensunterhalt)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 31.05.2027",
+            sachbearbeiter: "Markus Brenner",
+            durchwahl: "0231 / 50-2422",
+            unterlagenFehlen: true,
+            fehlendeUnterlagen: [
+              "Schulbescheinigung für Emir Demir",
+              "Aktuelle Kindergeld-Bescheinigung",
+              "Heizkostenabrechnung 2025",
+              "Lohnabrechnungen August–Oktober 2026"
+            ]
+          },
+          person: {
+            anrede: "Herr",
+            titel: null,
+            vorname: "Yusuf",
+            nachname: "Demir",
+            geburtsdatum: "19.05.1984",
+            alter: 42,
+            strasse: "Münsterstraße 118",
+            plz: "44145",
+            ort: "Dortmund"
+          },
+          betreuer: null,
+          bedarf: {
+            regelsatz: 2231,
+            kdu: 980,
+            mehrbedarf: 55,
+            einkommen: 1430
+          },
+          haushalt: [
+            { vorname: "Yusuf", nachname: "Demir", rolle: "Antragsteller", geburtsdatum: "19.05.1984", alter: 42, regelsatz: 506 },
+            { vorname: "Aylin", nachname: "Demir", rolle: "Ehepartnerin", geburtsdatum: "02.08.1987", alter: 39, regelsatz: 506 },
+            { vorname: "Emir", nachname: "Demir", rolle: "Kind", geburtsdatum: "14.01.2012", alter: 14, regelsatz: 471 },
+            { vorname: "Zeynep", nachname: "Demir", rolle: "Kind", geburtsdatum: "28.06.2017", alter: 9, regelsatz: 390 },
+            { vorname: "Mert", nachname: "Demir", rolle: "Kind", geburtsdatum: "10.09.2023", alter: 3, regelsatz: 358 }
+          ],
+          einkuenfte: [
+            { art: "Kindergeld (3 Kinder)", betrag: 765, anrechenbar: true },
+            { art: "Teilzeiteinkommen (bereinigt)", betrag: 665, anrechenbar: true },
+            { art: "Ehrenamtspauschale (frei)", betrag: 120, anrechenbar: false }
+          ],
+          leistungen: [
+            { titel: "Regelbedarf Erwachsene (2x Stufe 2)", betrag: 1012, kategorie: "Regelbedarf" },
+            { titel: "Regelbedarf Kinder (3 Kinder)", betrag: 1219, kategorie: "Regelbedarf" },
+            { titel: "Mehrbedarf dezentrale Warmwassererzeugung", betrag: 55, kategorie: "Mehrbedarf" },
+            { titel: "Kaltmiete + Betriebskosten", betrag: 810, kategorie: "KdU" },
+            { titel: "Heizkosten", betrag: 170, kategorie: "KdU" }
+          ]
+        }
+      },
+      {
+        id: "schneider",
+        shortName: "Fall E: Fr. Schneider",
+        tag: "SGB XII · Pflegeheim",
+        summary: "Hilfe zur Pflege (84 J.), mit Rechtsanwalt als Betreuer, 4 Heimkosten-Positionen, 2 Einkünfte, 1 fehlender Nachweis",
+        data: {
+          fall: {
+            aktenzeichen: "50-PFLEGE-2026-0209",
+            rechtskreis: "SGB XII",
+            kapitel: "7. Kapitel (Hilfe zur Pflege – stationär)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 30.11.2027",
+            sachbearbeiter: "Sabine Kowalski",
+            durchwahl: "0231 / 50-2418",
+            unterlagenFehlen: true,
+            fehlendeUnterlagen: ["Heimkostenabrechnung Oktober 2026"]
+          },
+          person: {
+            anrede: "Frau",
+            titel: null,
+            vorname: "Hannelore",
+            nachname: "Schneider",
+            geburtsdatum: "05.02.1942",
+            alter: 84,
+            strasse: "Seniorenresidenz Am Park 4",
+            plz: "44139",
+            ort: "Dortmund"
+          },
+          betreuer: {
+            anrede: "Herr",
+            name: "RA Klaus Berger",
+            kanzlei: "Kanzlei Berger & Partner",
+            telefon: "0231 / 884120"
+          },
+          bedarf: {
+            regelsatz: 152,
+            kdu: 3760,
+            mehrbedarf: 0,
+            einkommen: 2382
+          },
+          haushalt: [
+            { vorname: "Hannelore", nachname: "Schneider", rolle: "Antragstellerin", geburtsdatum: "05.02.1942", alter: 84, regelsatz: 152 }
+          ],
+          einkuenfte: [
+            { art: "Altersrente (netto)", betrag: 1120, anrechenbar: true },
+            { art: "Pflegekasse (Pflegegrad 3)", betrag: 1262, anrechenbar: true }
+          ],
+          leistungen: [
+            { titel: "Pflegebedingte Aufwendungen (Heim)", betrag: 2450, kategorie: "Pflege" },
+            { titel: "Unterkunft & Verpflegung (Heim)", betrag: 890, kategorie: "KdU" },
+            { titel: "Investitionskosten", betrag: 420, kategorie: "Pflege" },
+            { titel: "Barbetrag (§ 27b SGB XII)", betrag: 152, kategorie: "Regelbedarf" }
+          ]
+        }
+      },
+      {
+        id: "nowak",
+        shortName: "Fall F: Ehepaar Nowak",
+        tag: "AsylbLG · Leer-Test",
+        summary: "Edge-Case-Test: 2 Erwachsene, leere Einkünfte-Liste [], leere Nachweis-Liste [], kein Betreuer, kein Titel",
+        data: {
+          fall: {
+            aktenzeichen: "50-ASYL-2026-1704",
+            rechtskreis: "AsylbLG",
+            kapitel: "Grundleistungen (§ 3 AsylbLG)",
+            bescheiddatum: "26.11.2026",
+            bewilligungszeitraum: "01.12.2026 bis 31.05.2027",
+            sachbearbeiter: "Markus Brenner",
+            durchwahl: "0231 / 50-2422",
+            unterlagenFehlen: false,
+            fehlendeUnterlagen: []
+          },
+          person: {
+            anrede: "Herr",
+            titel: null,
+            vorname: "Marek",
+            nachname: "Nowak",
+            geburtsdatum: "21.10.1995",
+            alter: 31,
+            strasse: "Kaiserstraße 63",
+            plz: "44135",
+            ort: "Dortmund"
+          },
+          betreuer: null,
+          bedarf: {
+            regelsatz: 826,
+            kdu: 550,
+            mehrbedarf: 0,
+            einkommen: 0
+          },
+          haushalt: [
+            { vorname: "Marek", nachname: "Nowak", rolle: "Antragsteller", geburtsdatum: "21.10.1995", alter: 31, regelsatz: 413 },
+            { vorname: "Klara", nachname: "Nowak", rolle: "Ehepartnerin", geburtsdatum: "12.04.1997", alter: 29, regelsatz: 413 }
+          ],
+          einkuenfte: [],
+          leistungen: [
+            { titel: "Grundleistungen (2 Erwachsene)", betrag: 826, kategorie: "Regelbedarf" },
+            { titel: "Kosten der Unterkunft", betrag: 550, kategorie: "KdU" }
+          ]
+        }
+      }
+    ];
+
+    const TEXT_BAUSTEINE = {
+      rechtsbehelfsbelehrung:
+        "Rechtsbehelfsbelehrung:\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch bei der Stadt Musterstadt – Fachbereich Soziales – einlegen.",
+      hinweis_mitwirkung:
+        "Hinweis zur Mitwirkung (§ 60 SGB I):\nBitte reichen Sie die noch fehlenden Nachweise innerhalb von 14 Tagen nach, damit wir Ihren Fall abschließend bearbeiten können.",
+      hinweis_betreuer:
+        "Abdruck zur Kenntnis an die gesetzliche Betreuung:\n$!betreuer.name ($!betreuer.kanzlei, Tel. $!betreuer.telefon)"
+    };
+
+    const FIELD_GROUPS = [
+      {
+        label: "Person",
+        fields: [
+          { code: "$person.anrede", desc: "Frau / Herr" },
+          { code: "$!person.titel", desc: "Titel (optional)" },
+          { code: "$person.vorname", desc: "Vorname" },
+          { code: "$person.nachname", desc: "Nachname" },
+          { code: "$person.geburtsdatum", desc: "Geburtsdatum" },
+          { code: "$person.alter", desc: "Alter (Zahl)" }
+        ]
+      },
+      {
+        label: "Fall",
+        fields: [
+          { code: "$fall.aktenzeichen", desc: "Aktenzeichen" },
+          { code: "$fall.rechtskreis", desc: "SGB XII / AsylbLG" },
+          { code: "$fall.kapitel", desc: "Kapitel" },
+          { code: "$fall.bewilligungszeitraum", desc: "Zeitraum" },
+          { code: "$fall.unterlagenFehlen", desc: "true / false" },
+          { code: "$fall.fehlendeUnterlagen", desc: "Liste Nachweise" }
+        ]
+      },
+      {
+        label: "Bedarf & Mathe",
+        fields: [
+          { code: "$bedarf.regelsatz", desc: "Regelsatz (€)" },
+          { code: "$bedarf.kdu", desc: "Unterkunft (€)" },
+          { code: "$bedarf.mehrbedarf", desc: "Mehrbedarf (€)" },
+          { code: "$bedarf.einkommen", desc: "Einkommen (€)" },
+          { code: "$number.currency($betrag)", desc: "Euro-Format" },
+          { code: "$math.roundTo(2, $wert)", desc: "Runden (2 Stellen)" }
+        ]
+      },
+      {
+        label: "Listen (NEU)",
+        fields: [
+          { code: "$haushalt", desc: "Personen-Liste" },
+          { code: "$haushalt.size()", desc: "Anzahl Personen" },
+          { code: "$einkuenfte", desc: "Einkünfte-Liste" },
+          { code: "$leistungen", desc: "Leistungs-Liste" },
+          { code: "$foreach.count", desc: "Nummer (ab 1)" },
+          { code: "$foreach.last", desc: "Letztes Element?" }
+        ]
+      },
+      {
+        label: "Betreuer & Bausteine",
+        fields: [
+          { code: "$betreuer", desc: "Betreuer-Objekt" },
+          { code: "$!betreuer.name", desc: "Name Betreuer" },
+          { code: '#parse("hinweis_mitwirkung")', desc: "Baustein Mitwirkung" },
+          { code: '#parse("hinweis_betreuer")', desc: "Baustein Betreuer" },
+          { code: '#parse("rechtsbehelfsbelehrung")', desc: "Baustein Widerspruch" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APACHE VELOCITY (VTL) INTERPRETER (MIT #macro, #foreach, ZEILEN-INFO)
+    // =========================================================================
+    const VelocityEngine = (() => {
+      function formatGermanNumber(val, decimals = 2) {
+        const num = Number(val);
+        if (Number.isNaN(num)) return String(val ?? "");
+        return num.toLocaleString("de-DE", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function createTools() {
+        return {
+          math: {
+            add: (a, b) => cleanFloat(Number(a) + Number(b)),
+            sub: (a, b) => cleanFloat(Number(a) - Number(b)),
+            mul: (a, b) => cleanFloat(Number(a) * Number(b)),
+            div: (a, b) => (Number(b) === 0 ? 0 : cleanFloat(Number(a) / Number(b))),
+            roundTo: (dec, val) => {
+              const p = Math.pow(10, Number(dec) || 0);
+              return Math.round(Number(val) * p) / p;
+            },
+            round: (val) => Math.round(Number(val)),
+            abs: (val) => Math.abs(Number(val)),
+            max: (a, b) => Math.max(Number(a), Number(b)),
+            min: (a, b) => Math.min(Number(a), Number(b))
+          },
+          number: {
+            currency: (val) => `${formatGermanNumber(val, 2)} €`,
+            format: (pattern, val) => {
+              if (val === undefined) return formatGermanNumber(pattern, 2);
+              const decMatch = String(pattern).split(".")[1];
+              const decimals = decMatch ? decMatch.length : 0;
+              return formatGermanNumber(val, decimals);
+            },
+            integer: (val) => formatGermanNumber(Math.round(Number(val)), 0)
+          },
+          date: {
+            format: (_pattern, val) => String(val ?? "")
+          }
+        };
+      }
+
+      function cleanFloat(n) {
+        if (typeof n !== "number" || !Number.isFinite(n)) return n;
+        return Number(n.toFixed(10));
+      }
+
+      function isTruthy(val) {
+        if (val === null || val === undefined || val === false) return false;
+        if (typeof val === "string") return val.trim().length > 0;
+        if (Array.isArray(val)) return val.length > 0;
+        return true;
+      }
+
+      function lineAt(src, index) {
+        let line = 1;
+        for (let i = 0; i < index && i < src.length; i++) {
+          if (src[i] === "\n") line++;
+        }
+        return line;
+      }
+
+      function makeErr(msg, line = 1) {
+        const e = new Error(msg);
+        e.line = line;
+        return e;
+      }
+
+      // ---- Expression Tokenizer ----
+      function tokenizeExpr(src, line = 1) {
+        const tokens = [];
+        let i = 0;
+        const len = src.length;
+
+        while (i < len) {
+          const ch = src[i];
+          if (/\s/.test(ch)) { i++; continue; }
+
+          const two = src.slice(i, i + 2);
+          if (["==", "!=", "<=", ">=", "&&", "||", ".."].includes(two)) {
+            tokens.push({ type: "OP", value: two });
+            i += 2;
+            continue;
+          }
+
+          if ("+-*/%<>!()[],.=".includes(ch)) {
+            tokens.push({ type: ch === "." ? "DOT" : "OP", value: ch });
+            i++;
+            continue;
+          }
+
+          if (ch === '"' || ch === "'") {
+            const quote = ch;
+            i++;
+            let str = "";
+            while (i < len && src[i] !== quote) {
+              if (src[i] === "\\" && i + 1 < len) {
+                str += src[i + 1];
+                i += 2;
+              } else {
+                str += src[i++];
+              }
+            }
+            if (i >= len) throw makeErr(`Nicht geschlossene Zeichenkette (${quote}...${quote}).`, line);
+            i++;
+            tokens.push({ type: quote === '"' ? "DSTRING" : "SSTRING", value: str });
+            continue;
+          }
+
+          if (/[0-9]/.test(ch)) {
+            let numStr = "";
+            while (i < len && /[0-9]/.test(src[i])) numStr += src[i++];
+            if (i < len && src[i] === "." && /[0-9]/.test(src[i + 1] || "")) {
+              numStr += src[i++];
+              while (i < len && /[0-9]/.test(src[i])) numStr += src[i++];
+            }
+            tokens.push({ type: "NUMBER", value: Number(numStr) });
+            continue;
+          }
+
+          if (ch === "§") {
+            throw makeErr('Paragrafzeichen "§" statt "$" gefunden – bitte Shift+4 ($) verwenden!', line);
+          }
+
+          if (ch === "$") {
+            let start = i;
+            i++;
+            let quiet = false;
+            if (src[i] === "!") { quiet = true; i++; }
+            let braced = false;
+            if (src[i] === "{") { braced = true; i++; }
+            let ident = "";
+            while (i < len && /[A-Za-z0-9_äöüÄÖÜß-]/.test(src[i])) ident += src[i++];
+            if (!ident) throw makeErr(`Ungültiger Platzhalter bei "${src.slice(start, start + 10)}".`, line);
+            tokens.push({ type: "REF", name: ident, quiet, braced });
+            if (braced) {
+              let innerEnd = src.indexOf("}", i);
+              if (innerEnd === -1) throw makeErr("Fehlende schließende Klammer '}' im Platzhalter.", line);
+              const rest = src.slice(i, innerEnd);
+              if (rest.trim().length > 0) {
+                tokens.push(...tokenizeExpr(rest, line));
+              }
+              i = innerEnd + 1;
+            }
+            continue;
+          }
+
+          if (/[A-Za-z_äöüÄÖÜß]/.test(ch)) {
+            let word = "";
+            while (i < len && /[A-Za-z0-9_äöüÄÖÜß]/.test(src[i])) word += src[i++];
+            tokens.push({ type: "IDENT", value: word });
+            continue;
+          }
+
+          throw makeErr(`Unerwartetes Zeichen "${ch}" im Ausdruck "${src.trim()}".`, line);
+        }
+        return tokens;
+      }
+
+      // ---- Expression Evaluator ----
+      function evalExpr(src, ctx, meta, line = 1) {
+        const tokens = tokenizeExpr(src, line);
+        let pos = 0;
+
+        const peek = () => tokens[pos];
+        const next = () => tokens[pos++];
+        const matchOp = (...ops) => {
+          const t = peek();
+          if (!t) return null;
+          if ((t.type === "OP" || t.type === "IDENT") && ops.includes(t.value)) {
+            pos++;
+            return t.value;
+          }
+          return null;
+        };
+
+        function parseOr() {
+          let left = parseAnd();
+          while (matchOp("||", "or")) {
+            const right = parseAnd();
+            left = isTruthy(left) || isTruthy(right);
+          }
+          return left;
+        }
+
+        function parseAnd() {
+          let left = parseEq();
+          while (matchOp("&&", "and")) {
+            const right = parseEq();
+            left = isTruthy(left) && isTruthy(right);
+          }
+          return left;
+        }
+
+        function parseEq() {
+          let left = parseRel();
+          let op;
+          while ((op = matchOp("==", "!=", "eq", "ne"))) {
+            const right = parseRel();
+            const equal = (left == null && right == null)
+              ? true
+              : (typeof left === "number" && typeof right === "number")
+                ? Math.abs(left - right) < 1e-9
+                : String(left) === String(right);
+            left = (op === "==" || op === "eq") ? equal : !equal;
+          }
+          return left;
+        }
+
+        function parseRel() {
+          let left = parseAdd();
+          let op;
+          while ((op = matchOp("<", "<=", ">", ">=", "lt", "le", "gt", "ge"))) {
+            const right = parseAdd();
+            const l = Number(left);
+            const r = Number(right);
+            if (op === "<" || op === "lt") left = l < r;
+            else if (op === "<=" || op === "le") left = l <= r;
+            else if (op === ">" || op === "gt") left = l > r;
+            else if (op === ">=" || op === "ge") left = l >= r;
+          }
+          return left;
+        }
+
+        function parseAdd() {
+          let left = parseMul();
+          let op;
+          while ((op = matchOp("+", "-"))) {
+            const right = parseMul();
+            if (op === "+") {
+              if (typeof left === "string" || typeof right === "string") {
+                left = String(left ?? "") + String(right ?? "");
+              } else {
+                left = cleanFloat((Number(left) || 0) + (Number(right) || 0));
+              }
+            } else {
+              left = cleanFloat((Number(left) || 0) - (Number(right) || 0));
+            }
+          }
+          return left;
+        }
+
+        function parseMul() {
+          let left = parseUnary();
+          let op;
+          while ((op = matchOp("*", "/", "%"))) {
+            const right = parseUnary();
+            const l = Number(left) || 0;
+            const r = Number(right) || 0;
+            if (op === "*") left = cleanFloat(l * r);
+            else if (op === "/") left = r === 0 ? 0 : cleanFloat(l / r);
+            else left = r === 0 ? 0 : cleanFloat(l % r);
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          const op = matchOp("!", "not", "-");
+          if (op === "!" || op === "not") return !isTruthy(parseUnary());
+          if (op === "-") return cleanFloat(-Number(parseUnary()));
+          return parsePrimary();
+        }
+
+        function parsePrimary() {
+          const t = peek();
+          if (!t) throw makeErr(`Unvollständiger Ausdruck: "${src.trim()}".`, line);
+
+          if (t.type === "OP" && t.value === "(") {
+            next();
+            const val = parseOr();
+            if (!matchOp(")")) throw makeErr("Fehlende schließende Klammer ')' im Ausdruck.", line);
+            return val;
+          }
+
+          if (t.type === "OP" && t.value === "[") {
+            next();
+            const arr = [];
+            if (!(peek() && peek().type === "OP" && peek().value === "]")) {
+              const first = parseOr();
+              if (matchOp("..")) {
+                const end = parseOr();
+                const s = Number(first), e = Number(end);
+                const step = s <= e ? 1 : -1;
+                for (let k = s; step > 0 ? k <= e : k >= e; k += step) arr.push(k);
+              } else {
+                arr.push(first);
+                while (matchOp(",")) arr.push(parseOr());
+              }
+            }
+            if (!matchOp("]")) throw makeErr("Fehlende schließende Klammer ']' in Liste.", line);
+            return arr;
+          }
+
+          if (t.type === "NUMBER") { next(); return t.value; }
+          if (t.type === "SSTRING") { next(); return t.value; }
+          if (t.type === "DSTRING") {
+            next();
+            return renderInterpolations(t.value, ctx, meta, line);
+          }
+          if (t.type === "IDENT") {
+            next();
+            if (t.value === "true") return true;
+            if (t.value === "false") return false;
+            if (t.value === "null") return null;
+            throw makeErr(`Unbekanntes Wort "${t.value}". Hast du das "$"-Zeichen davor vergessen?`, line);
+          }
+          if (t.type === "REF") {
+            next();
+            let val = ctx[t.name];
+            return parseMemberChain(val);
+          }
+
+          throw makeErr(`Unerwartetes Element "${t.value || t.type}" im Ausdruck.`, line);
+        }
+
+        function parseMemberChain(target) {
+          let val = target;
+          while (peek()) {
+            if (peek().type === "DOT") {
+              next();
+              const propTok = next();
+              if (!propTok || propTok.type !== "IDENT") {
+                throw makeErr("Nach einem Punkt '.' muss ein Feld- oder Funktionsname folgen.", line);
+              }
+              const prop = propTok.value;
+              if (peek() && peek().type === "OP" && peek().value === "(") {
+                next();
+                const args = [];
+                if (!(peek() && peek().type === "OP" && peek().value === ")")) {
+                  args.push(parseOr());
+                  while (matchOp(",")) args.push(parseOr());
+                }
+                if (!matchOp(")")) throw makeErr(`Fehlende ')' nach .${prop}(...).`, line);
+                val = callMethod(val, prop, args);
+              } else {
+                val = getProp(val, prop);
+              }
+            } else if (peek().type === "OP" && peek().value === "[") {
+              next();
+              const idx = parseOr();
+              if (!matchOp("]")) throw makeErr("Fehlende ']' beim Listenzugriff.", line);
+              val = val != null ? val[idx] : null;
+            } else {
+              break;
+            }
+          }
+          return val;
+        }
+
+        const result = parseOr();
+        if (pos < tokens.length) {
+          const extra = tokens[pos];
+          if (extra.type === "OP" && extra.value === "=") {
+            throw makeErr('Für Vergleiche im #if bitte ein doppeltes Gleichheitszeichen "==" verwenden!', line);
+          }
+          throw makeErr(`Unerwarteter Rest "${extra.value || extra.name}" im Ausdruck "${src.trim()}".`, line);
+        }
+        return result;
+      }
+
+      // Split macro call arguments (space- or comma-separated, respecting strings & parens)
+      function splitMacroArgs(argStr) {
+        const res = [];
+        let cur = "";
+        let depth = 0;
+        let inStr = null;
+        for (let i = 0; i < argStr.length; i++) {
+          const ch = argStr[i];
+          if (inStr) {
+            cur += ch;
+            if (ch === "\\" && i + 1 < argStr.length) { cur += argStr[++i]; continue; }
+            if (ch === inStr) inStr = null;
+            continue;
+          }
+          if (ch === '"' || ch === "'") { inStr = ch; cur += ch; continue; }
+          if (ch === "(" || ch === "[") { depth++; cur += ch; continue; }
+          if (ch === ")" || ch === "]") { depth--; cur += ch; continue; }
+          if (depth === 0 && (ch === "," || /\s/.test(ch))) {
+            if (cur.trim().length > 0) res.push(cur.trim());
+            cur = "";
+            continue;
+          }
+          cur += ch;
+        }
+        if (cur.trim().length > 0) res.push(cur.trim());
+        return res;
+      }
+
+      function getProp(obj, prop) {
+        if (obj === null || obj === undefined) return null;
+        if (prop in obj) return obj[prop];
+        if (Array.isArray(obj) && prop === "size") return obj.length;
+        if (typeof obj === "string" && prop === "length") return obj.length;
+        return null;
+      }
+
+      function callMethod(obj, method, args) {
+        if (obj === null || obj === undefined) return null;
+        if (typeof obj[method] === "function") return obj[method](...args);
+
+        if (Array.isArray(obj)) {
+          if (method === "size") return obj.length;
+          if (method === "isEmpty") return obj.length === 0;
+          if (method === "get") return obj[Number(args[0])] ?? null;
+          if (method === "contains") return obj.includes(args[0]);
+        }
+        if (typeof obj === "string") {
+          if (method === "length") return obj.length;
+          if (method === "isEmpty") return obj.length === 0;
+          if (method === "toUpperCase") return obj.toUpperCase();
+          if (method === "toLowerCase") return obj.toLowerCase();
+          if (method === "trim") return obj.trim();
+          if (method === "contains") return obj.includes(String(args[0] ?? ""));
+          if (method === "equals") return obj === String(args[0] ?? "");
+          if (method === "equalsIgnoreCase") return obj.toLowerCase() === String(args[0] ?? "").toLowerCase();
+          if (method === "startsWith") return obj.startsWith(String(args[0] ?? ""));
+          if (method === "endsWith") return obj.endsWith(String(args[0] ?? ""));
+          if (method === "replace") return obj.split(String(args[0] ?? "")).join(String(args[1] ?? ""));
+        }
+        return null;
+      }
+
+      function readParenGroup(str, openIdx) {
+        let depth = 0;
+        let inStr = null;
+        for (let i = openIdx; i < str.length; i++) {
+          const ch = str[i];
+          if (inStr) {
+            if (ch === "\\" && i + 1 < str.length) { i++; continue; }
+            if (ch === inStr) inStr = null;
+            continue;
+          }
+          if (ch === '"' || ch === "'") { inStr = ch; continue; }
+          if (ch === "(") depth++;
+          else if (ch === ")") {
+            depth--;
+            if (depth === 0) return i;
+          }
+        }
+        return -1;
+      }
+
+      function renderInterpolations(text, ctx, meta, line = 1) {
+        let out = "";
+        let i = 0;
+        const len = text.length;
+
+        while (i < len) {
+          if (text[i] === "\\" && (text[i + 1] === "$" || text[i + 1] === "#")) {
+            out += text[i + 1];
+            i += 2;
+            continue;
+          }
+
+          if (text[i] === "$") {
+            let j = i + 1;
+            let quiet = false;
+            if (text[j] === "!") { quiet = true; j++; }
+
+            if (text[j] === "{") {
+              const closeBrace = text.indexOf("}", j + 1);
+              if (closeBrace !== -1) {
+                const raw = text.slice(i, closeBrace + 1);
+                const inner = text.slice(j + 1, closeBrace).trim();
+                try {
+                  const val = evalExpr("$" + inner, ctx, meta, line);
+                  if (val === null || val === undefined) {
+                    if (!quiet) {
+                      meta.unresolved.push(raw);
+                      out += raw;
+                    }
+                  } else {
+                    out += String(val);
+                  }
+                } catch {
+                  if (!quiet) {
+                    meta.unresolved.push(raw);
+                    out += raw;
+                  }
+                }
+                i = closeBrace + 1;
+                continue;
+              }
+            } else if (/[A-Za-z_äöüÄÖÜß]/.test(text[j] || "")) {
+              let k = j;
+              while (k < len && /[A-Za-z0-9_äöüÄÖÜß-]/.test(text[k])) k++;
+              while (k < len) {
+                if (text[k] === "." && /[A-Za-z_äöüÄÖÜß]/.test(text[k + 1] || "")) {
+                  k++;
+                  while (k < len && /[A-Za-z0-9_äöüÄÖÜß]/.test(text[k])) k++;
+                  if (text[k] === "(") {
+                    const closeP = readParenGroup(text, k);
+                    if (closeP !== -1) k = closeP + 1;
+                    else break;
+                  }
+                } else if (text[k] === "[") {
+                  const closeB = text.indexOf("]", k + 1);
+                  if (closeB !== -1) k = closeB + 1;
+                  else break;
+                } else {
+                  break;
+                }
+              }
+              const raw = text.slice(i, k);
+              const exprStr = "$" + text.slice(j, k);
+              try {
+                const val = evalExpr(exprStr, ctx, meta, line);
+                if (val === null || val === undefined) {
+                  if (!quiet) {
+                    meta.unresolved.push(raw);
+                    out += raw;
+                  }
+                } else {
+                  out += String(val);
+                }
+              } catch {
+                if (!quiet) {
+                  meta.unresolved.push(raw);
+                  out += raw;
+                }
+              }
+              i = k;
+              continue;
+            }
+          }
+
+          out += text[i++];
+        }
+        return out;
+      }
+
+      // Preserve line numbers when stripping comments!
+      function stripCommentsPreserveLines(template) {
+        let s = template.replace(/#\*[\s\S]*?\*#/g, (m) => m.replace(/[^\n]/g, ""));
+        // Standalone comment lines -> mark for removal while tracking lines
+        return s;
+      }
+
+      function tokenizeTemplate(rawTemplate) {
+        const src = stripCommentsPreserveLines(rawTemplate.replace(/\r\n/g, "\n"));
+        const nodes = [];
+        let i = 0;
+        const len = src.length;
+        let textBuf = "";
+
+        function flushText() {
+          if (textBuf.length > 0) {
+            nodes.push({ type: "TEXT", value: textBuf });
+            textBuf = "";
+          }
+        }
+
+        const DIRECTIVES = ["set", "if", "elseif", "else", "end", "foreach", "parse", "macro", "stop"];
+
+        while (i < len) {
+          if (src[i] === "\\" && (src[i + 1] === "#" || src[i + 1] === "$")) {
+            textBuf += src[i] + src[i + 1];
+            i += 2;
+            continue;
+          }
+
+          // Single-line comment ## ...
+          if (src[i] === "#" && src[i + 1] === "#") {
+            const nl = src.indexOf("\n", i);
+            const endComment = nl === -1 ? len : nl;
+            const prevNl = textBuf.lastIndexOf("\n");
+            const lineBefore = prevNl === -1 ? textBuf : textBuf.slice(prevNl + 1);
+            if (/^[ \t]*$/.test(lineBefore)) {
+              textBuf = prevNl === -1 ? "" : textBuf.slice(0, prevNl + 1);
+              i = nl === -1 ? len : nl + 1;
+            } else {
+              i = endComment;
+            }
+            continue;
+          }
+
+          if (src[i] === "#") {
+            const curLine = lineAt(src, i);
+            let j = i + 1;
+            let braced = false;
+            if (src[j] === "{") { braced = true; j++; }
+            let name = "";
+            while (j < len && /[a-zA-Z0-9_]/.test(src[j])) name += src[j++];
+            if (braced && src[j] === "}") j++;
+
+            if (DIRECTIVES.includes(name)) {
+              const needsParen = ["set", "if", "elseif", "foreach", "parse", "macro"].includes(name);
+              let arg = null;
+              let endIdx = j;
+
+              if (needsParen) {
+                let k = j;
+                while (k < len && (src[k] === " " || src[k] === "\t")) k++;
+                if (src[k] !== "(") {
+                  throw makeErr(`Nach #${name} muss eine Klammer '(' folgen, z. B. #${name}(...).`, curLine);
+                }
+                const closeP = readParenGroup(src, k);
+                if (closeP === -1) {
+                  throw makeErr(`Fehlende schließende Klammer ')' bei #${name}(...).`, curLine);
+                }
+                arg = src.slice(k + 1, closeP);
+                endIdx = closeP + 1;
+              }
+
+              if (name !== "parse") {
+                const prevNl = textBuf.lastIndexOf("\n");
+                const lineBefore = prevNl === -1 ? textBuf : textBuf.slice(prevNl + 1);
+                const onlyWsBefore = /^[ \t]*$/.test(lineBefore);
+
+                let nextIdx = endIdx;
+                while (nextIdx < len && (src[nextIdx] === " " || src[nextIdx] === "\t")) nextIdx++;
+                const atLineEnd = nextIdx === len || src[nextIdx] === "\n";
+
+                if (onlyWsBefore && atLineEnd) {
+                  textBuf = prevNl === -1 ? "" : textBuf.slice(0, prevNl + 1);
+                  if (src[nextIdx] === "\n") endIdx = nextIdx + 1;
+                  else endIdx = nextIdx;
+                }
+              }
+
+              flushText();
+              nodes.push({ type: "DIR", name, arg, line: curLine });
+              i = endIdx;
+              continue;
+            } else if (name.length > 0 && src[j] === "(") {
+              // Potential #macroName(...) call
+              const closeP = readParenGroup(src, j);
+              if (closeP !== -1) {
+                const arg = src.slice(j + 1, closeP);
+                let endIdx = closeP + 1;
+                const prevNl = textBuf.lastIndexOf("\n");
+                const lineBefore = prevNl === -1 ? textBuf : textBuf.slice(prevNl + 1);
+                const onlyWsBefore = /^[ \t]*$/.test(lineBefore);
+                let nextIdx = endIdx;
+                while (nextIdx < len && (src[nextIdx] === " " || src[nextIdx] === "\t")) nextIdx++;
+                const atLineEnd = nextIdx === len || src[nextIdx] === "\n";
+                if (onlyWsBefore && atLineEnd) {
+                  textBuf = prevNl === -1 ? "" : textBuf.slice(0, prevNl + 1);
+                  if (src[nextIdx] === "\n") endIdx = nextIdx + 1;
+                  else endIdx = nextIdx;
+                }
+                flushText();
+                nodes.push({ type: "MACRO_CALL", name, arg, line: curLine });
+                i = endIdx;
+                continue;
+              }
+            }
+          }
+
+          textBuf += src[i++];
+        }
+        flushText();
+        return nodes;
+      }
+
+      function parseBlock(tokens, startPos, stopAt) {
+        const body = [];
+        let pos = startPos;
+
+        while (pos < tokens.length) {
+          const tok = tokens[pos];
+          if (tok.type === "DIR" && stopAt.includes(tok.name)) {
+            return { body, pos, stopper: tok };
+          }
+
+          if (tok.type === "TEXT" || tok.type === "MACRO_CALL") {
+            body.push(tok);
+            pos++;
+            continue;
+          }
+
+          if (tok.type === "DIR") {
+            if (tok.name === "set" || tok.name === "parse" || tok.name === "stop") {
+              body.push(tok);
+              pos++;
+              continue;
+            }
+
+            if (tok.name === "if") {
+              const openLine = tok.line;
+              const branches = [];
+              let condExpr = tok.arg;
+              pos++;
+              let res = parseBlock(tokens, pos, ["elseif", "else", "end"]);
+              branches.push({ cond: condExpr, body: res.body, line: openLine });
+              pos = res.pos;
+
+              while (res.stopper && res.stopper.name === "elseif") {
+                const nextCond = res.stopper.arg;
+                const elLine = res.stopper.line;
+                pos++;
+                res = parseBlock(tokens, pos, ["elseif", "else", "end"]);
+                branches.push({ cond: nextCond, body: res.body, line: elLine });
+                pos = res.pos;
+              }
+
+              let elseBody = null;
+              if (res.stopper && res.stopper.name === "else") {
+                pos++;
+                res = parseBlock(tokens, pos, ["end"]);
+                elseBody = res.body;
+                pos = res.pos;
+              }
+
+              if (!res.stopper || res.stopper.name !== "end") {
+                throw makeErr(`Fehlendes #end: Das #if aus Zeile ${openLine} wurde nicht geschlossen.`, openLine);
+              }
+              pos++;
+              body.push({ type: "IF", branches, elseBody, line: openLine });
+              continue;
+            }
+
+            if (tok.name === "foreach") {
+              const openLine = tok.line;
+              const m = tok.arg.trim().match(/^\$([A-Za-z_äöüÄÖÜß][A-Za-z0-9_äöüÄÖÜß]*)\s+in\s+([\s\S]+)$/);
+              if (!m) {
+                throw makeErr('Ungültige #foreach-Syntax. Richtig ist z. B.: #foreach($m in $haushalt)', openLine);
+              }
+              pos++;
+              const res = parseBlock(tokens, pos, ["end"]);
+              if (!res.stopper || res.stopper.name !== "end") {
+                throw makeErr(`Fehlendes #end: Die #foreach-Schleife aus Zeile ${openLine} wurde nicht geschlossen.`, openLine);
+              }
+              pos = res.pos + 1;
+              body.push({ type: "FOREACH", varName: m[1], listExpr: m[2], body: res.body, line: openLine });
+              continue;
+            }
+
+            if (tok.name === "macro") {
+              const openLine = tok.line;
+              const parts = tok.arg.trim().split(/[\s,]+/).filter(Boolean);
+              const macroName = parts[0];
+              if (!macroName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(macroName)) {
+                throw makeErr('Ungültige #macro-Definition. Beispiel: #macro(zeile $titel $betrag)', openLine);
+              }
+              const params = parts.slice(1).map((p) => {
+                if (!p.startsWith("$")) throw makeErr(`Macro-Parameter "${p}" muss mit "$" beginnen.`, openLine);
+                return p.slice(1);
+              });
+              pos++;
+              const res = parseBlock(tokens, pos, ["end"]);
+              if (!res.stopper || res.stopper.name !== "end") {
+                throw makeErr(`Fehlendes #end: Das #macro(${macroName}) aus Zeile ${openLine} wurde nicht geschlossen.`, openLine);
+              }
+              pos = res.pos + 1;
+              body.push({ type: "MACRO_DEF", name: macroName, params, body: res.body, line: openLine });
+              continue;
+            }
+
+            if (["else", "elseif", "end"].includes(tok.name)) {
+              throw makeErr(`Unerwartetes #${tok.name} in Zeile ${tok.line} ohne passendes #if, #foreach oder #macro davor.`, tok.line);
+            }
+          }
+        }
+
+        return { body, pos, stopper: null };
+      }
+
+      function evalNodes(nodes, ctx, meta, depth = 0) {
+        if (depth > 25) throw makeErr("Zu tiefe Verschachtelung (Endlosschleife bei #parse oder #macro?).", 1);
+        let out = "";
+
+        for (const node of nodes) {
+          if (meta.stopped) break;
+
+          if (node.type === "TEXT") {
+            out += renderInterpolations(node.value, ctx, meta, node.line || 1);
+            continue;
+          }
+
+          if (node.type === "DIR" && node.name === "stop") {
+            meta.stopped = true;
+            break;
+          }
+
+          if (node.type === "DIR" && node.name === "set") {
+            const rawArg = node.arg.trim();
+            if (/^\$[A-Za-z_äöüÄÖÜß][A-Za-z0-9_äöüÄÖÜß]*\./.test(rawArg)) {
+              throw makeErr('Bei #set links bitte einen eigenen Variablennamen ohne Punkt wählen (z. B. #set($wert = 0)). Zum Prüfen #if(... == ...) verwenden.', node.line);
+            }
+            const m = rawArg.match(/^\$([A-Za-z_äöüÄÖÜß][A-Za-z0-9_äöüÄÖÜß]*)\s*=\s*([\s\S]+)$/);
+            if (!m) {
+              throw makeErr('Ungültiges #set. Richtig ist z. B.: #set($gesamt = $bedarf.regelsatz + $bedarf.kdu)', node.line);
+            }
+            const val = evalExpr(m[2], ctx, meta, node.line);
+            ctx[m[1]] = val;
+            continue;
+          }
+
+          if (node.type === "DIR" && node.name === "parse") {
+            const name = String(evalExpr(node.arg, ctx, meta, node.line) ?? "").trim();
+            const snippet = TEXT_BAUSTEINE[name];
+            if (!snippet) {
+              throw makeErr(`Unbekannter Textbaustein "${name}". Verfügbar: ${Object.keys(TEXT_BAUSTEINE).join(", ")}.`, node.line);
+            }
+            const parsedTokens = tokenizeTemplate(snippet);
+            const parsedAst = parseBlock(parsedTokens, 0, []);
+            out += evalNodes(parsedAst.body, ctx, meta, depth + 1);
+            continue;
+          }
+
+          if (node.type === "MACRO_DEF") {
+            meta.macros[node.name] = node;
+            continue;
+          }
+
+          if (node.type === "MACRO_CALL") {
+            const def = meta.macros[node.name];
+            if (!def) {
+              // Unknown #word(...) stays literal in Velocity (just like real VTL)
+              out += `#${node.name}(${node.arg})`;
+              continue;
+            }
+            const argExprs = splitMacroArgs(node.arg);
+            const argVals = argExprs.map((a) => evalExpr(a, ctx, meta, node.line));
+            const saved = {};
+            def.params.forEach((pName, idx) => {
+              saved[pName] = { had: Object.prototype.hasOwnProperty.call(ctx, pName), val: ctx[pName] };
+              ctx[pName] = argVals[idx];
+            });
+            out += evalNodes(def.body, ctx, meta, depth + 1);
+            def.params.forEach((pName) => {
+              if (saved[pName].had) ctx[pName] = saved[pName].val;
+              else delete ctx[pName];
+            });
+            continue;
+          }
+
+          if (node.type === "IF") {
+            let matched = false;
+            for (const br of node.branches) {
+              const condVal = evalExpr(br.cond, ctx, meta, br.line);
+              if (isTruthy(condVal)) {
+                out += evalNodes(br.body, ctx, meta, depth);
+                matched = true;
+                break;
+              }
+            }
+            if (!matched && node.elseBody) {
+              out += evalNodes(node.elseBody, ctx, meta, depth);
+            }
+            continue;
+          }
+
+          if (node.type === "FOREACH") {
+            const list = evalExpr(node.listExpr, ctx, meta, node.line);
+            if (!Array.isArray(list)) continue;
+            const prevVar = ctx[node.varName];
+            const prevForeach = ctx.foreach;
+            const prevCount = ctx.velocityCount;
+
+            for (let idx = 0; idx < list.length; idx++) {
+              if (idx > 500) throw makeErr("Schleifen-Schutz ausgelöst (mehr als 500 Durchläufe).", node.line);
+              ctx[node.varName] = list[idx];
+              ctx.velocityCount = idx + 1;
+              ctx.foreach = {
+                index: idx,
+                count: idx + 1,
+                first: idx === 0,
+                last: idx === list.length - 1,
+                hasNext: idx < list.length - 1
+              };
+              out += evalNodes(node.body, ctx, meta, depth);
+              if (meta.stopped) break;
+            }
+
+            if (prevVar === undefined) delete ctx[node.varName]; else ctx[node.varName] = prevVar;
+            if (prevForeach === undefined) delete ctx.foreach; else ctx.foreach = prevForeach;
+            if (prevCount === undefined) delete ctx.velocityCount; else ctx.velocityCount = prevCount;
+          }
+        }
+        return out;
+      }
+
+      function render(template, caseData) {
+        const meta = { unresolved: [], stopped: false, macros: {} };
+        const tools = createTools();
+        const ctx = {
+          ...JSON.parse(JSON.stringify(caseData)),
+          ...tools
+        };
+        try {
+          const tokens = tokenizeTemplate(template);
+          const ast = parseBlock(tokens, 0, []);
+          const output = evalNodes(ast.body, ctx, meta, 0);
+          return {
+            ok: true,
+            output,
+            unresolved: [...new Set(meta.unresolved)],
+            error: null,
+            errorLine: null
+          };
+        } catch (err) {
+          return {
+            ok: false,
+            output: "",
+            unresolved: [],
+            error: err.message || String(err),
+            errorLine: err.line || 1
+          };
+        }
+      }
+
+      return { render };
+    })();
+
+    // =========================================================================
+    // 3. VS-CODE DIAGNOSE-ENGINE (LINTER + QUICK-FIXES + SYNTAX HIGHLIGHTER)
+    // =========================================================================
+    const KNOWN_PATHS = [
+      "$person.anrede", "$person.titel", "$person.vorname", "$person.nachname", "$person.geburtsdatum", "$person.alter", "$person.strasse", "$person.plz", "$person.ort",
+      "$fall.aktenzeichen", "$fall.rechtskreis", "$fall.kapitel", "$fall.bescheiddatum", "$fall.bewilligungszeitraum", "$fall.sachbearbeiter", "$fall.durchwahl", "$fall.unterlagenFehlen", "$fall.fehlendeUnterlagen",
+      "$bedarf.regelsatz", "$bedarf.kdu", "$bedarf.mehrbedarf", "$bedarf.einkommen",
+      "$betreuer", "$betreuer.anrede", "$betreuer.name", "$betreuer.kanzlei", "$betreuer.telefon",
+      "$haushalt", "$haushalt.size()", "$einkuenfte", "$einkuenfte.size()", "$einkuenfte.isEmpty()", "$leistungen", "$leistungen.size()",
+      "$foreach.count", "$foreach.index", "$foreach.first", "$foreach.last", "$foreach.hasNext",
+      "$number.currency(", "$number.format(", "$number.integer(", "$math.round(", "$math.roundTo(", "$math.div("
+    ];
+
+    const KNOWN_DIRECTIVES = [
+      { label: "#if($bedingung)", insert: '#if($)\n  \n#end', desc: "Bedingung (Wenn-Dann)" },
+      { label: "#elseif($bedingung)", insert: "#elseif($)", desc: "Weitere Bedingung" },
+      { label: "#else", insert: "#else", desc: "Sonst-Zweig" },
+      { label: "#end", insert: "#end", desc: "Block schließen" },
+      { label: "#set($name = wert)", insert: "#set($name = )", desc: "Variable speichern / rechnen" },
+      { label: "#foreach($item in $liste)", insert: "#foreach($m in $haushalt)\n  $foreach.count. $m.vorname\n#end", desc: "Schleife über Liste" },
+      { label: "#macro(name $param)", insert: "#macro(meinBaustein $wert)\n  $wert\n#end", desc: "Wiederverwendbares Makro (wie def)" },
+      { label: '#parse("baustein")', insert: '#parse("rechtsbehelfsbelehrung")', desc: "Textbaustein einbinden" }
+    ];
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function suggestClosestPath(rawVar) {
+      const clean = rawVar.replace(/^\$!?\{?/, "$").replace(/\}$/, "");
+      let best = null, bestDist = 4;
+      for (const p of KNOWN_PATHS) {
+        if (p.endsWith("(")) continue;
+        const d = levenshtein(clean.toLowerCase(), p.toLowerCase());
+        if (d > 0 && d < bestDist) {
+          bestDist = d;
+          best = p;
+        }
+      }
+      return best;
+    }
+
+    function analyzeVelocity(code, renderResult) {
+      const diagnostics = [];
+      const lines = code.replace(/\r\n/g, "\n").split("\n");
+
+      lines.forEach((lineText, idx) => {
+        const lineNum = idx + 1;
+        // Strip single-line comment portion for static checks
+        const comIdx = lineText.indexOf("##");
+        const active = comIdx === -1 ? lineText : lineText.slice(0, comIdx);
+
+        // 1. Paragrafzeichen § statt $ (only when followed by letter, e.g. §person, NOT § 60 SGB I!)
+        const paraRe = /§([A-Za-z_äöüÄÖÜß][A-Za-z0-9_äöüÄÖÜß.]*)/g;
+        let m;
+        while ((m = paraRe.exec(active)) !== null) {
+          diagnostics.push({
+            line: lineNum,
+            col: m.index + 1,
+            endCol: m.index + m[0].length + 1,
+            severity: "error",
+            token: m[0],
+            message: `Paragrafzeichen „§“ statt „$“ bei „${m[0]}“ (Shift+4 statt Shift+3).`,
+            quickFix: {
+              label: `In „$${m[1]}“ ändern`,
+              from: m[0],
+              to: `$${m[1]}`
+            }
+          });
+        }
+
+        // 2. Python "def " instead of "#macro"
+        const defMatch = active.match(/^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)/);
+        if (defMatch) {
+          diagnostics.push({
+            line: lineNum,
+            col: 1,
+            endCol: defMatch[0].length + 1,
+            severity: "error",
+            token: defMatch[0].trim(),
+            message: `In Velocity gibt es kein „def“ wie in Python – nutze stattdessen #macro(${defMatch[1]} $param) ... #end.`
+          });
+        }
+
+        // 3. Single = inside #if(...) or #elseif(...)
+        const ifMatch = active.match(/#(if|elseif)\s*\(([^)]*)\)/);
+        if (ifMatch) {
+          const cond = ifMatch[2];
+          // Find single = not part of ==, !=, <=, >=
+          const eqMatch = cond.match(/(?<![=!<>])=(?!=)/);
+          if (eqMatch) {
+            const absCol = active.indexOf(cond) + eqMatch.index + 1;
+            diagnostics.push({
+              line: lineNum,
+              col: absCol,
+              endCol: absCol + 1,
+              severity: "error",
+              token: "=",
+              message: `Einzelnes „=“ in #${ifMatch[1]}(...) – für Vergleiche bitte doppeltes „==“ verwenden!`,
+              quickFix: {
+                label: 'In „==“ ändern',
+                from: ifMatch[0],
+                to: ifMatch[0].replace(/(?<![=!<>])=(?!=)/, "==")
+              }
+            });
+          }
+        }
+
+        // 4. #set($obj.prop = ...)
+        const setDotMatch = active.match(/#set\s*\(\s*(\$[A-Za-z_äöüÄÖÜß][A-Za-z0-9_äöüÄÖÜß]*\.[A-Za-z0-9_äöüÄÖÜß.]+)\s*=/);
+        if (setDotMatch) {
+          diagnostics.push({
+            line: lineNum,
+            col: active.indexOf(setDotMatch[1]) + 1,
+            endCol: active.indexOf(setDotMatch[1]) + setDotMatch[1].length + 1,
+            severity: "error",
+            token: setDotMatch[1],
+            message: `Bei #set links keinen Feldnamen mit Punkt („${setDotMatch[1]}“) überschreiben – wähle eine eigene Variable (z. B. $wert) oder nutze #if(...) zum Prüfen.`
+          });
+        }
+      });
+
+      // 5. Runtime / Parser error from VelocityEngine
+      if (!renderResult.ok && renderResult.error) {
+        const lineNum = renderResult.errorLine || 1;
+        const alreadyOnLine = diagnostics.some((d) => d.line === lineNum && d.severity === "error");
+        if (!alreadyOnLine) {
+          diagnostics.push({
+            line: lineNum,
+            col: 1,
+            endCol: (lines[lineNum - 1] || "").length + 1,
+            severity: "error",
+            message: renderResult.error
+          });
+        }
+      }
+
+      // 6. Unresolved / empty fields -> Warnings with exact line + Quick-Fix!
+      if (renderResult.ok && renderResult.unresolved.length > 0) {
+        for (const rawTok of renderResult.unresolved) {
+          const isKnownOptional = KNOWN_PATHS.includes(rawTok);
+          const closest = !isKnownOptional ? suggestClosestPath(rawTok) : null;
+
+          lines.forEach((lineText, idx) => {
+            const comIdx = lineText.indexOf("##");
+            const active = comIdx === -1 ? lineText : lineText.slice(0, comIdx);
+            let searchFrom = 0;
+            while (true) {
+              const pos = active.indexOf(rawTok, searchFrom);
+              if (pos === -1) break;
+              // Ensure we don't match prefix of longer identifier
+              const afterChar = active[pos + rawTok.length] || "";
+              if (/[A-Za-z0-9_äöüÄÖÜß]/.test(afterChar)) {
+                searchFrom = pos + rawTok.length;
+                continue;
+              }
+              const diag = {
+                line: idx + 1,
+                col: pos + 1,
+                endCol: pos + rawTok.length + 1,
+                severity: "warning",
+                token: rawTok,
+                message: closest
+                  ? `Unbekanntes Feld „${rawTok}“ – Tippfehler? Meintest du „${closest}“?`
+                  : `Feld „${rawTok}“ ist in diesem Musterfall leer – nutze „$!${rawTok.slice(1)}“ (Silent-Notation), damit kein Roh-Code im Brief erscheint.`
+              };
+              if (closest) {
+                diag.quickFix = { label: `Korrigieren → ${closest}`, from: rawTok, to: closest };
+              } else if (rawTok.startsWith("$") && !rawTok.startsWith("$!")) {
+                diag.quickFix = { label: `Mit $! schützen → $!${rawTok.slice(1)}`, from: rawTok, to: `$!${rawTok.slice(1)}` };
+              }
+              diagnostics.push(diag);
+              searchFrom = pos + rawTok.length;
+            }
+          });
+        }
+      }
+
+      diagnostics.sort((a, b) => a.line - b.line || a.col - b.col);
+      return diagnostics;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightLine(lineText, lineDiags, isActive) {
+      if (lineText.length === 0) {
+        return isActive ? `<span class="line-bg-active"> </span>` : " ";
+      }
+
+      // Tokenize single line for syntax coloring (preserving exact character widths!)
+      const parts = [];
+      let i = 0;
+      const len = lineText.length;
+
+      while (i < len) {
+        // Single-line comment ##...
+        if (lineText[i] === "#" && lineText[i + 1] === "#") {
+          parts.push(`<span class="tok-com">${escapeHtml(lineText.slice(i))}</span>`);
+          break;
+        }
+        // Paragraph typo §word
+        if (lineText[i] === "§" && /[A-Za-z_äöüÄÖÜß]/.test(lineText[i + 1] || "")) {
+          let j = i + 1;
+          while (j < len && /[A-Za-z0-9_äöüÄÖÜß.]/.test(lineText[j])) j++;
+          parts.push(`<span class="tok-err">${escapeHtml(lineText.slice(i, j))}</span>`);
+          i = j;
+          continue;
+        }
+        // Velocity Directive #if, #set, #foreach, #macro, #end, #else, #elseif, #parse
+        if (lineText[i] === "#" && /[a-zA-Z]/.test(lineText[i + 1] || "")) {
+          let j = i + 1;
+          while (j < len && /[a-zA-Z0-9_]/.test(lineText[j])) j++;
+          parts.push(`<span class="tok-dir">${escapeHtml(lineText.slice(i, j))}</span>`);
+          i = j;
+          continue;
+        }
+        // Velocity Reference $... / $!...
+        if (lineText[i] === "$" && (/[!{A-Za-z_äöüÄÖÜß]/.test(lineText[i + 1] || ""))) {
+          let j = i + 1;
+          if (lineText[j] === "!") j++;
+          if (lineText[j] === "{") {
+            const close = lineText.indexOf("}", j);
+            j = close !== -1 ? close + 1 : len;
+          } else {
+            while (j < len && /[A-Za-z0-9_äöüÄÖÜß.]/.test(lineText[j])) j++;
+          }
+          const raw = lineText.slice(i, j);
+          const hasWarn = lineDiags.some((d) => d.severity === "warning" && d.token === raw);
+          const hasErr = lineDiags.some((d) => d.severity === "error" && d.token === raw);
+          const cls = hasErr ? "tok-var tok-err" : hasWarn ? "tok-var tok-warn" : "tok-var";
+          parts.push(`<span class="${cls}">${escapeHtml(raw)}</span>`);
+          i = j;
+          continue;
+        }
+        // String literal "..." or '...'
+        if (lineText[i] === '"' || lineText[i] === "'") {
+          const q = lineText[i];
+          let j = i + 1;
+          while (j < len && lineText[j] !== q) {
+            if (lineText[j] === "\\" && j + 1 < len) j += 2;
+            else j++;
+          }
+          if (j < len) j++;
+          parts.push(`<span class="tok-str">${escapeHtml(lineText.slice(i, j))}</span>`);
+          i = j;
+          continue;
+        }
+        // Plain text chunk
+        let j = i + 1;
+        while (
+          j < len &&
+          lineText[j] !== "#" &&
+          lineText[j] !== "$" &&
+          lineText[j] !== "§" &&
+          lineText[j] !== '"' &&
+          lineText[j] !== "'"
+        ) {
+          j++;
+        }
+        parts.push(escapeHtml(lineText.slice(i, j)));
+        i = j;
+      }
+
+      const joined = parts.join("");
+      const hasLineError = lineDiags.some((d) => d.severity === "error");
+      const hasLineWarn = !hasLineError && lineDiags.some((d) => d.severity === "warning");
+
+      if (hasLineError) return `<span class="line-bg-err">${joined}</span>`;
+      if (hasLineWarn) return `<span class="line-bg-warn">${joined}</span>`;
+      if (isActive) return `<span class="line-bg-active">${joined}</span>`;
+      return joined;
+    }
+
+    // =========================================================================
+    // 4. 9 PRAXISNAHE LEKTIONEN + FREIE WERKSTATT
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: "l1",
+        day: 1,
+        num: "Lektion 1",
+        shortTitle: "Platzhalter ($...)",
+        title: "Platzhalter verstehen: Daten aus KDN.sozial einfügen",
+        intro:
+          "Ein Vordruck in KDN.sozial ist wie ein normaler Brief in Word – nur dass du für Namen, Aktenzeichen oder Beträge Platzhalter mit einem $-Zeichen schreibst. KDN.sozial tauscht diese Platzhalter automatisch gegen die echten Falldaten aus.",
+        example:
+          "Betreff: Ihr Antrag vom $fall.bescheiddatum\nAktenzeichen: $fall.aktenzeichen\nAntragsteller:in: $person.vorname $person.nachname",
+        coach: {
+          analogy:
+            "Vergleiche $person.vorname mit einem Serienbrieffeld in Word. Der Punkt dazwischen heißt einfach: „Geh in den Ordner person und hol dir dort den Vornamen“.",
+          pitfall:
+            "Groß- und Kleinschreibung zählt! $person.Vorname (großes V) funktioniert nicht – und schau mal, was passiert, wenn man aus Versehen § statt $ tippt: Unser Editor markiert das sofort rot!",
+          question:
+            "„Wenn wir gleich rechts zwischen den 6 Musterfällen wechseln – was passiert dann mit dem Namen im Brief, ohne dass wir eine Taste drücken?“"
+        },
+        task:
+          "Ergänzt den Bescheid-Anfang so, dass der Rechtskreis ($fall.rechtskreis), der Vor- und Nachname ($person.vorname, $person.nachname) sowie der Bewilligungszeitraum ($fall.bewilligungszeitraum) automatisch erscheinen.",
+        starter:
+          "Bescheid über Leistungen nach dem $fall.rechtskreis\n\nSehr geehrte(r) [VORNAME] [NACHNAME],\n\nwir haben Ihren Antrag für den Zeitraum [ZEITRAUM] geprüft.",
+        hints: [
+          "Ersetze [VORNAME] durch $person.vorname und [NACHNAME] durch $person.nachname. Du kannst die Felder auch direkt über dem Editor anklicken!",
+          "Ersetze [ZEITRAUM] durch $fall.bewilligungszeitraum. Prüfe dann rechts bei allen Musterfällen, ob keine eckigen Klammern mehr stehen."
+        ],
+        solution:
+          "Bescheid über Leistungen nach dem $fall.rechtskreis\n\nSehr geehrte(r) $person.vorname $person.nachname,\n\nwir haben Ihren Antrag für den Zeitraum $fall.bewilligungszeitraum geprüft.",
+        checks: [
+          {
+            label: "Keine eckigen Platzhalter [...] mehr im Text",
+            test: (results) => results.every((r) => r.ok && !r.output.includes("["))
+          },
+          {
+            label: "Zeigt bei Fall A „Elke Müller“ und „01.12.2026 bis 30.11.2027“",
+            test: (results) => results[0].ok && results[0].output.includes("Elke Müller") && results[0].output.includes("01.12.2026 bis 30.11.2027")
+          },
+          {
+            label: "Zeigt bei Fall B „Amir Al-Mansoor“ und „AsylbLG“",
+            test: (results) => results[1].ok && results[1].output.includes("Amir Al-Mansoor") && results[1].output.includes("AsylbLG")
+          }
+        ]
+      },
+      {
+        id: "l2",
+        day: 1,
+        num: "Lektion 2",
+        shortTitle: "Leere Felder ($!)",
+        title: "Leere Felder sauber abfangen mit dem Ausrufezeichen ($!)",
+        intro:
+          "Was passiert, wenn ein Feld in KDN.sozial leer ist – zum Beispiel hat Frau Müller den Titel „Dr.“, Herr Weber aber keinen Titel? Ohne Schutz druckt Velocity den rohen Code „$person.titel“ in den Brief! Mit einem Ausrufezeichen nach dem Dollar ($!person.titel) bleibt das Feld einfach unsichtbar leer.",
+        example:
+          "Ohne Schutz:  $person.anrede $person.titel $person.nachname  →  Herr $person.titel Weber\nMit Schutz:   $person.anrede $!person.titel $person.nachname →  Herr  Weber",
+        coach: {
+          analogy:
+            "Das Ausrufezeichen in $! heißt „Sei leise, wenn nichts drinsteht!“ (Silent Notation). Im Probleme-Panel unter dem Editor siehst du die Warnungen mit 1-Klick-Schnellkorrektur!",
+          pitfall:
+            "Probiert mal Fall C (Herr Weber) und Fall E (Frau Schneider) aus: Beide haben einen Betreuer, die anderen 4 Fälle nicht – ohne $! taucht dort überall $betreuer.name als Fehler auf!",
+          question:
+            "„Schau mal ins Probleme-Panel unter dem Editor, wenn du auf Fall B wechselst – welche Felder werden dort gelb gewarnt?“"
+        },
+        task:
+          "Schaut euch den Startcode bei Fall A und dann bei Fall B/C an. Repariert die beiden optionalen Felder ($person.titel und $betreuer.name) mit der Silent-Notation ($!), damit bei keinem der 6 Musterfälle mehr roher Code im Brief steht.",
+        starter:
+          "Empfänger: $person.anrede $person.titel $person.vorname $person.nachname\nAktenzeichen: $fall.aktenzeichen\n\nGesetzliche Betreuung (falls vorhanden): $betreuer.name",
+        hints: [
+          "Ändere $person.titel zu $!person.titel – das Ausrufezeichen kommt direkt hinter das $-Zeichen.",
+          "Ändere auch $betreuer.name zu $!betreuer.name (oder klicke auf die Schnellkorrektur im Probleme-Panel!)."
+        ],
+        solution:
+          "Empfänger: $person.anrede $!person.titel $person.vorname $person.nachname\nAktenzeichen: $fall.aktenzeichen\n\nGesetzliche Betreuung (falls vorhanden): $!betreuer.name",
+        checks: [
+          {
+            label: "Bei keinem der 6 Musterfälle bleibt roher $-Code sichtbar",
+            test: (results) => results.every((r) => r.ok && r.unresolved.length === 0)
+          },
+          {
+            label: "Fall A zeigt weiterhin „Dr. Elke Müller“",
+            test: (results) => results[0].ok && results[0].output.includes("Dr.") && results[0].output.includes("Elke Müller")
+          },
+          {
+            label: "Fall C zeigt „Petra Lindner“ und Fall E zeigt „RA Klaus Berger“",
+            test: (results) => results[2].ok && results[2].output.includes("Petra Lindner") && results[4].ok && results[4].output.includes("RA Klaus Berger")
+          }
+        ]
+      },
+      {
+        id: "l3",
+        day: 1,
+        num: "Lektion 3",
+        shortTitle: "Bedingungen (#if / #else)",
+        title: "Wenn-Dann-Entscheidungen: Automatische Anrede mit #if und #else",
+        intro:
+          "Im Brief wollen wir kein unpersönliches „Sehr geehrte(r)“, sondern „Sehr geehrte Frau Müller,“ oder „Sehr geehrter Herr Weber,“. Dafür gibt es #if (Wenn) und #else (Sonst). Ganz wichtig: Jeder #if-Block endet immer mit #end!",
+        example:
+          '#if($person.anrede == "Frau")\n  Sehr geehrte Frau $person.nachname,\n#else\n  Sehr geehrter Herr $person.nachname,\n#end',
+        coach: {
+          analogy:
+            "Lies den Code laut wie einen deutschen Satz vor: „WENN die Anrede der Person gleich Frau ist, DANN schreib Sehr geehrte Frau ..., SONST schreib Sehr geehrter Herr ..., ENDE.“",
+          pitfall:
+            "Die 3 Klassiker: 1) § statt $ tippen, 2) nur ein = statt == beim Vergleich, 3) #end vergessen! Alle drei zeigt der Editor jetzt sofort mit roter Wellenlinie und Zeilennummer an.",
+          question:
+            "„Probiere mal absichtlich ein einzelnes = statt == im #if – was sagt dir das Probleme-Panel unten?“"
+        },
+        task:
+          "Schreibt eine automatische Briefanrede mit #if und #else: Bei Frau soll „Sehr geehrte Frau ...“, bei Herr „Sehr geehrter Herr ...“ erscheinen. Bonus: Wenn $person.titel gefüllt ist, blendet den Titel sauber mit ein!",
+        starter:
+          "Bescheid nach $fall.rechtskreis ($fall.kapitel)\n\n## Ersetzt diese Zeile durch ein #if / #else / #end:\nSehr geehrte(r) $person.nachname,\n\nSie erhalten heute Ihren aktuellen Bescheid.",
+        hints: [
+          'Prüfe die Anrede mit: #if($person.anrede == "Frau") und vergiss #else und #end nicht.',
+          'Schau dir das Beispiel oben an: Du kannst genau diese 5 Zeilen zwischen den Betreff und „Sie erhalten heute...“ setzen!'
+        ],
+        solution:
+          'Bescheid nach $fall.rechtskreis ($fall.kapitel)\n\n#if($person.anrede == "Frau")\nSehr geehrte Frau #if($person.titel)$person.titel #end$person.nachname,\n#else\nSehr geehrter Herr #if($person.titel)$person.titel #end$person.nachname,\n#end\n\nSie erhalten heute Ihren aktuellen Bescheid.',
+        checks: [
+          {
+            label: "Fall A (Müller) & Fall E (Schneider) beginnen mit „Sehr geehrte Frau“",
+            test: (results) => results[0].ok && results[0].output.includes("Sehr geehrte Frau") && results[4].ok && results[4].output.includes("Sehr geehrte Frau")
+          },
+          {
+            label: "Fall B (Al-Mansoor) & Fall D (Demir) beginnen mit „Sehr geehrter Herr“",
+            test: (results) => results[1].ok && results[1].output.includes("Sehr geehrter Herr") && results[3].ok && results[3].output.includes("Sehr geehrter Herr")
+          },
+          {
+            label: "Fall C beginnt mit „Sehr geehrter Herr Weber,“",
+            test: (results) => results[2].ok && results[2].output.includes("Sehr geehrter Herr") && results[2].output.includes("Weber,")
+          }
+        ]
+      },
+      {
+        id: "l4",
+        day: 1,
+        num: "Lektion 4",
+        shortTitle: "#elseif & Logik",
+        title: "Mehrere Fälle unterscheiden mit #elseif und Vergleichen",
+        intro:
+          "Oft reichen zwei Fälle nicht aus. Mit #elseif kannst du weitere Prüfungen anhängen – zum Beispiel unterscheiden, ob das Einkommen gleich 0 ist (keine Anrechnung), besonders hoch ist (>= 1000 €) oder dazwischen liegt.",
+        example:
+          '#if($bedarf.einkommen == 0)\n  Es wird kein Einkommen angerechnet.\n#elseif($bedarf.einkommen >= 1000)\n  Es liegt hohes Einkommen vor.\n#else\n  Ihr Einkommen wird anteilig angerechnet.\n#end',
+        coach: {
+          analogy:
+            "Wie eine Weiche am Bahnhof mit drei Gleisen: Velocity prüft von oben nach unten und nimmt das ERSTE Gleis, das passt. Alles darunter wird übersprungen.",
+          pitfall:
+            "Wichtig: Bei #if($bedarf.einkommen == 0) prüfen wir einen Wert mit ==. Nicht mit #set($bedarf.einkommen = 0) verwechseln!",
+          question:
+            "„Welche der drei Meldungen greift bei Fall E (Frau Schneider, 2.382 €) und welche bei Fall F (Ehepaar Nowak, 0 €)?“"
+        },
+        task:
+          "Erstellt einen Absatz zum Einkommen mit #if / #elseif / #else:\n1. Wenn $bedarf.einkommen == 0 → Text enthält „kein Einkommen“.\n2. Sonst wenn $bedarf.einkommen >= 1000 → Text enthält „übersteigt“.\n3. Sonst → Text enthält „angerechnet“.",
+        starter:
+          "Prüfung Ihres Einkommens (gemeldet: $number.currency($bedarf.einkommen)):\n\n## Schreibt hier euer #if / #elseif / #else / #end:\n",
+        hints: [
+          "Erste Bedingung: #if($bedarf.einkommen == 0)",
+          "Zweite Bedingung: #elseif($bedarf.einkommen >= 1000) – und am Ende #else für alles dazwischen (wie Frau Müllers 620 €), geschlossen mit #end."
+        ],
+        solution:
+          "Prüfung Ihres Einkommens (gemeldet: $number.currency($bedarf.einkommen)):\n\n#if($bedarf.einkommen == 0)\nEs wird kein Einkommen angerechnet.\n#elseif($bedarf.einkommen >= 1000)\nIhr Einkommen übersteigt den maßgeblichen Rahmen – genaue Bedarfsprüfung erforderlich.\n#else\nIhr Einkommen wird anteilig auf Ihren Bedarf angerechnet.\n#end",
+        checks: [
+          {
+            label: "Fall B & Fall F (0 €) melden „kein Einkommen“",
+            test: (results) => results[1].ok && results[1].output.toLowerCase().includes("kein einkommen") && results[5].ok && results[5].output.toLowerCase().includes("kein einkommen")
+          },
+          {
+            label: "Fall C (1.250 €) & Fall D (1.430 €) melden „übersteigt“",
+            test: (results) => results[2].ok && results[2].output.toLowerCase().includes("übersteigt") && results[3].ok && results[3].output.toLowerCase().includes("übersteigt")
+          },
+          {
+            label: "Fall A (620 €) meldet „angerechnet“",
+            test: (results) => results[0].ok && results[0].output.toLowerCase().includes("angerechnet")
+          }
+        ]
+      },
+      {
+        id: "l5",
+        day: 1,
+        num: "Lektion 5",
+        shortTitle: "#set & Berechnungen",
+        title: "Werte speichern, rechnen & runden mit #set und $number.currency",
+        intro:
+          "Mit #set($variable = ...) legst du dir eigene Merkzettel an und rechnest direkt im Vordruck – z. B. Gesamtbedarf = Regelsatz + KdU (+ Mehrbedarf), minus Einkommen = Auszahlungsbetrag! Mit $number.currency(...) wird der Betrag automatisch auf 2 Stellen gerundet und als Euro formatiert.",
+        example:
+          "#set($gesamt = $bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf)\n#set($auszahlung = $gesamt - $bedarf.einkommen)\nGesamtbedarf: $number.currency($gesamt)\nAuszahlung:   $number.currency($auszahlung)",
+        coach: {
+          analogy:
+            "Eine #set-Variable ist wie ein gelber Klebezettel mit eigenem Namen (ohne Punkt!): Einmal ausgerechnet, kannst du den Zettel im ganzen Brief immer wieder benutzen.",
+          pitfall:
+            "Wichtig: Links im #set immer einen eigenen Namen ohne Punkt nehmen ($gesamt, $auszahlung). Und bei Fall C wird $auszahlung negativ (-237 €) – da schützt das #if($auszahlung > 0)!",
+          question:
+            "„Wechselt mal auf Fall D (Fam. Demir) – dort gibt es 55 € Mehrbedarf! Stimmt der Gesamtbedarf mit und ohne + $bedarf.mehrbedarf?“"
+        },
+        task:
+          "Berechnet mit #set den $gesamt ($bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf) und den $auszahlung ($gesamt - $bedarf.einkommen). Gebt $gesamt mit $number.currency(...) aus. Entscheidet dann per #if($auszahlung > 0): Bei > 0 soll „Bewilligung“ mit Betrag stehen, sonst „Ablehnung“!",
+        starter:
+          "Berechnung Ihres Leistungsanspruchs:\n- Regelsatz: $number.currency($bedarf.regelsatz)\n- Kosten der Unterkunft: $number.currency($bedarf.kdu)\n- Mehrbedarf: $number.currency($bedarf.mehrbedarf)\n- Einkommen: $number.currency($bedarf.einkommen)\n\n## 1. Berechnet hier $gesamt und $auszahlung mit #set:\n\n## 2. Gebt Gesamtbedarf und Bewilligung oder Ablehnung aus:\n",
+        hints: [
+          "Schreibe: #set($gesamt = $bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf) und darunter #set($auszahlung = $gesamt - $bedarf.einkommen)",
+          "Nutze danach #if($auszahlung > 0) für die Bewilligung mit $number.currency($auszahlung) und #else für die Ablehnung!"
+        ],
+        solution:
+          "Berechnung Ihres Leistungsanspruchs:\n- Regelsatz: $number.currency($bedarf.regelsatz)\n- Kosten der Unterkunft: $number.currency($bedarf.kdu)\n- Mehrbedarf: $number.currency($bedarf.mehrbedarf)\n- Einkommen: $number.currency($bedarf.einkommen)\n\n#set($gesamt = $bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf)\n#set($auszahlung = $gesamt - $bedarf.einkommen)\nGesamtbedarf: $number.currency($gesamt)\n\n#if($auszahlung > 0)\nBewilligung: Ihnen wird monatlich ein Betrag von $number.currency($auszahlung) bewilligt.\n#else\nAblehnung: Ihr Einkommen deckt Ihren Bedarf vollständig. Es besteht kein Leistungsanspruch.\n#end",
+        checks: [
+          {
+            label: "Fall A zeigt „1.053,00 €“, „433,00 €“ und „Bewilligung“",
+            test: (results) => results[0].ok && results[0].output.includes("1.053,00 €") && results[0].output.includes("433,00 €") && results[0].output.toLowerCase().includes("bewilligung")
+          },
+          {
+            label: "Fall D (Fam. Demir) berücksichtigt den Mehrbedarf → „1.836,00 €“ Auszahlung",
+            test: (results) => results[3].ok && results[3].output.includes("1.836,00 €")
+          },
+          {
+            label: "Fall C zeigt „Ablehnung“ (keinen negativen Auszahlungsbetrag)",
+            test: (results) => results[2].ok && results[2].output.toLowerCase().includes("ablehnung") && !results[2].output.includes("-237")
+          }
+        ]
+      },
+      {
+        id: "l6",
+        day: 1,
+        num: "Lektion 6",
+        shortTitle: "Listen (#foreach)",
+        title: "Listenverarbeitung mit #foreach: Haushalte von 1 bis 5 Personen",
+        intro:
+          "Mit #foreach geht Velocity jede Person in der Liste $haushalt der Reihe nach durch – egal ob es 1 Person (Fall A), 3 Personen (Fall B) oder 5 Personen (Fall D: Familie Demir!) sind. Mit $foreach.count bekommst du gratis eine Nummerierung.",
+        example:
+          "#foreach($m in $haushalt)\n  $foreach.count. $m.vorname $m.nachname ($m.rolle, $m.alter J.) – $number.currency($m.regelsatz)\n#end",
+        coach: {
+          analogy:
+            "Ein Stapel Karteikarten ($haushalt): #foreach($m in $haushalt) nimmt jede Karte $m einzeln, schreibt eine Zeile und addiert den Regelsatz auf den Merkzettel $summe.",
+          pitfall:
+            "Schaltet unbedingt auf Fall D (Familie Demir, 5 Personen) um – da sieht deine Mutter sofort den riesigen Vorteil einer Schleife! Und vergiss nicht: #set($summe = 0) muss VOR die Schleife.",
+          question:
+            "„Wie könnten wir in der Schleife nur die Kinder markieren? Tipp: Jede Person hat jetzt auch das Feld $m.alter!“"
+        },
+        task:
+          "Listet mit #foreach alle Personen aus $haushalt mit Nummer ($foreach.count), Vorname, Nachname, Rolle und Regelsatz auf. Zählt außerdem in $summe alle Regelsätze zusammen und gebt am Ende die Summe aus!",
+        starter:
+          "Berücksichtigte Personen im Haushalt ($haushalt.size() Person/en):\n\n#set($summe = 0)\n## Startet hier eure #foreach-Schleife über $haushalt:\n\n\nSumme der Regelsätze: $number.currency($summe)",
+        hints: [
+          "Schreibe #foreach($m in $haushalt) und in der Schleife: $foreach.count. $m.vorname $m.nachname ($m.rolle): $number.currency($m.regelsatz)",
+          "Zum Aufsummieren schreibst du direkt vor #end: #set($summe = $summe + $m.regelsatz)"
+        ],
+        solution:
+          "Berücksichtigte Personen im Haushalt ($haushalt.size() Person/en):\n\n#set($summe = 0)\n#foreach($m in $haushalt)\n$foreach.count. $m.vorname $m.nachname ($m.rolle) – $number.currency($m.regelsatz)\n#set($summe = $summe + $m.regelsatz)\n#end\n\nSumme der Regelsätze: $number.currency($summe)",
+        checks: [
+          {
+            label: "Fall B listet alle 3 Personen und Summe „1.180,00 €“",
+            test: (results) =>
+              results[1].ok && results[1].output.includes("Amir") && results[1].output.includes("Layla") && results[1].output.includes("Tariq") && results[1].output.includes("1.180,00 €")
+          },
+          {
+            label: "Fall D (Großfamilie) listet alle 5 Personen (1. bis 5.) und Summe „2.231,00 €“",
+            test: (results) =>
+              results[3].ok && results[3].output.includes("5.") && results[3].output.includes("Mert") && results[3].output.includes("2.231,00 €")
+          },
+          {
+            label: "Fall A zeigt „Elke Müller“ und Summe „563,00 €“",
+            test: (results) => results[0].ok && results[0].output.includes("Elke Müller") && results[0].output.includes("563,00 €")
+          }
+        ]
+      },
+      {
+        id: "l7",
+        day: 2,
+        num: "Lektion 7",
+        shortTitle: "Optionale Bausteine",
+        title: "Tag 2: Optionale Bestandteile & Textbausteine (#parse)",
+        intro:
+          "Manche Absätze oder zentrale Textbausteine sollen nur erscheinen, wenn bestimmte Bedingungen erfüllt sind – etwa ein Mitwirkungs-Hinweis bei fehlenden Unterlagen (Fall B, D, E) oder ein Abdruck an die gesetzliche Betreuung (Fall C, E). Mit #parse(\"baustein\") bindest du zentrale Bausteine ein!",
+        example:
+          '#if($fall.unterlagenFehlen)\n  #parse("hinweis_mitwirkung")\n#end\n\n#parse("rechtsbehelfsbelehrung")',
+        coach: {
+          analogy:
+            "Textbausteine (#parse) sind zentrale Stempel des Amts: Ändert sich ein Gesetz, wird der Stempel nur EINMAL geändert und alle Bescheide sind aktuell.",
+          pitfall:
+            "Testet unbedingt auch Fall D (4 fehlende Nachweise!) und Fall E (sowohl fehlender Nachweis ALS AUCH Betreuer!).",
+          question:
+            "„In welchem der 6 Musterfälle erscheinen BOTH – also Mitwirkungs-Hinweis UND Betreuer-Abdruck?“ (Antwort: Fall E!)"
+        },
+        task:
+          "Baut die optionalen Bestandteile in den Bescheid ein:\n1. Wenn $fall.unterlagenFehlen wahr ist: #parse(\"hinweis_mitwirkung\") UND mit #foreach die Liste $fall.fehlendeUnterlagen ausgeben.\n2. Wenn $betreuer vorhanden ist: #parse(\"hinweis_betreuer\").\n3. Ganz unten (immer): #parse(\"rechtsbehelfsbelehrung\").",
+        starter:
+          "Wichtige Hinweise zu Ihrem Bescheid ($fall.aktenzeichen):\n\n## 1. Optionaler Baustein, wenn Unterlagen fehlen ($fall.unterlagenFehlen):\n\n## 2. Optionaler Abdruck, wenn ein Betreuer existiert ($betreuer):\n\n## 3. Immer am Ende: Rechtsbehelfsbelehrung\n",
+        hints: [
+          'Für fehlende Unterlagen: #if($fall.unterlagenFehlen) ... #parse("hinweis_mitwirkung") ... #foreach($u in $fall.fehlendeUnterlagen) - $u #end ... #end',
+          'Für die Betreuung: #if($betreuer) #parse("hinweis_betreuer") #end – und ganz unten ohne #if einfach #parse("rechtsbehelfsbelehrung")'
+        ],
+        solution:
+          'Wichtige Hinweise zu Ihrem Bescheid ($fall.aktenzeichen):\n\n#if($fall.unterlagenFehlen)\n#parse("hinweis_mitwirkung")\nNoch einzureichende Unterlagen:\n#foreach($u in $fall.fehlendeUnterlagen)\n- $u\n#end\n\n#end\n#if($betreuer)\n#parse("hinweis_betreuer")\n\n#end\n#parse("rechtsbehelfsbelehrung")',
+        checks: [
+          {
+            label: "Fall D listet alle 4 fehlenden Nachweise (inkl. „Schulbescheinigung“)",
+            test: (results) => results[3].ok && results[3].output.includes("§ 60 SGB I") && results[3].output.includes("Schulbescheinigung")
+          },
+          {
+            label: "Fall E zeigt SOWOHL Mitwirkungs-Hinweis ALS AUCH Betreuer „RA Klaus Berger“",
+            test: (results) => results[4].ok && results[4].output.includes("§ 60 SGB I") && results[4].output.includes("RA Klaus Berger")
+          },
+          {
+            label: "Fall A & Fall F enthalten WEDER Mitwirkung NOCH Betreuer-Abdruck",
+            test: (results) =>
+              results[0].ok && !results[0].output.includes("§ 60 SGB I") && !results[0].output.includes("Betreuung") &&
+              results[5].ok && !results[5].output.includes("§ 60 SGB I") && !results[5].output.includes("Betreuung")
+          },
+          {
+            label: "Alle 6 Fälle enthalten die „Rechtsbehelfsbelehrung“",
+            test: (results) => results.every((r) => r.ok && r.output.includes("Rechtsbehelfsbelehrung"))
+          }
+        ]
+      },
+      {
+        id: "l8",
+        day: 2,
+        num: "Lektion 8",
+        shortTitle: "Listen filtern & #macro",
+        title: "Listen filtern ($einkuenfte, $leistungen) & eigene Makros (#macro)",
+        intro:
+          "In echten Sozialamt-Bescheiden gibt es mehrere Listen: $leistungen (Bedarfspositionen) und $einkuenfte (Einkünfte, manche davon sind anrechnungsfrei!). Außerdem kannst du mit #macro – dem Velocity-Gegenstück zu Python „def“ – wiederkehrende Zeilen einmal definieren und beliebig oft aufrufen.",
+        example:
+          "#macro(betragszeile $text $euro)\n  - $text: $number.currency($euro)\n#end\n\n#foreach($l in $leistungen)\n  #betragszeile($l.titel $l.betrag)\n#end",
+        coach: {
+          analogy:
+            "Ein #macro ist wie ein eigener Textbaustein nur für diesen einen Brief (genau wie „def“ in Python, aber ohne return – es schreibt direkt Text). Und ein #if IN einem #foreach wirkt wie ein Sieb (Filter)!",
+          pitfall:
+            "Schau dir Fall D (Familie Demir) bei den Einkünften an: Dort gibt es 3 Einträge, aber die „Ehrenamtspauschale“ hat $e.anrechenbar == false! Und bei Fall B & F ist $einkuenfte komplett leer – dafür hilft #if($einkuenfte.isEmpty()).",
+          question:
+            "„Schaltet mal von Fall D auf Fall B um – warum ist es so wichtig, vor einer Einkünfte-Liste mit #if($einkuenfte.isEmpty()) zu prüfen?“"
+        },
+        task:
+          "1. Gebt alle Positionen aus $leistungen mit #foreach aus ($l.titel und $number.currency($l.betrag)).\n2. Prüft bei $einkuenfte: Wenn die Liste leer ist ($einkuenfte.isEmpty()), schreibt „Keine Einkünfte vorhanden.“ – sonst listet NUR die Einträge auf, bei denen #if($e.anrechenbar) wahr ist, und summiert sie in $anrechenbarSumme!",
+        starter:
+          "## Optional: Nutzt gern ein #macro für einheitliche Euro-Zeilen!\n#macro(pos $label $euro)\n- $label: $number.currency($euro)\n#end\n\nEinzelne Bedarfspositionen ($leistungen.size()):\n## 1. #foreach über $leistungen:\n\n\nAnrechenbare Einkünfte:\n#set($anrechenbarSumme = 0)\n## 2. #if($einkuenfte.isEmpty()) ... #else #foreach über $einkuenfte mit #if($e.anrechenbar) ... #end\n",
+        hints: [
+          "Für $leistungen: #foreach($l in $leistungen) #pos($l.titel $l.betrag) #end",
+          "Für $einkuenfte: #if($einkuenfte.isEmpty()) Keine Einkünfte vorhanden. #else #foreach($e in $einkuenfte) #if($e.anrechenbar) #pos($e.art $e.betrag) #set($anrechenbarSumme = $anrechenbarSumme + $e.betrag) #end #end Summe anrechenbar: $number.currency($anrechenbarSumme) #end"
+        ],
+        solution:
+          "#macro(pos $label $euro)\n- $label: $number.currency($euro)\n#end\n\nEinzelne Bedarfspositionen ($leistungen.size()):\n#foreach($l in $leistungen)\n#pos($l.titel $l.betrag)\n#end\n\nAnrechenbare Einkünfte:\n#set($anrechenbarSumme = 0)\n#if($einkuenfte.isEmpty())\nKeine Einkünfte vorhanden.\n#else\n#foreach($e in $einkuenfte)\n#if($e.anrechenbar)\n#pos($e.art $e.betrag)\n#set($anrechenbarSumme = $anrechenbarSumme + $e.betrag)\n#end\n#end\nSumme anrechenbar: $number.currency($anrechenbarSumme)\n#end",
+        checks: [
+          {
+            label: "Fall E (Pflegeheim) listet „Pflegebedingte Aufwendungen“ und „Investitionskosten“",
+            test: (results) => results[4].ok && results[4].output.includes("Pflegebedingte Aufwendungen") && results[4].output.includes("Investitionskosten")
+          },
+          {
+            label: "Fall D (Demir) filtert die anrechnungsfreie „Ehrenamtspauschale“ heraus & summiert „1.430,00 €“",
+            test: (results) => results[3].ok && !results[3].output.includes("Ehrenamtspauschale") && results[3].output.includes("1.430,00 €")
+          },
+          {
+            label: "Fall B & Fall F (leere Liste) zeigen „Keine Einkünfte“",
+            test: (results) => results[1].ok && results[1].output.toLowerCase().includes("keine einkünfte") && results[5].ok && results[5].output.toLowerCase().includes("keine einkünfte")
+          }
+        ]
+      },
+      {
+        id: "l9",
+        day: 2,
+        num: "Lektion 9",
+        shortTitle: "Abschlussprojekt",
+        title: "Praxis-Abschlussprojekt: Kompletter Sozialamt-Bescheid für alle 6 Fälle!",
+        intro:
+          "Jetzt kombiniert ihr alles zu einem echten, praxistauglichen KDN.sozial-Bescheid, der für ALLE 6 Musterfälle (Alleinlebend, Familie, Ablehnung, Großfamilie, Pflegeheim und Leer-Testfall) ohne einen einzigen Fehler funktioniert!",
+        example:
+          "Checkliste eines Profi-Vordrucks:\n1. Vorab-Berechnung ($gesamt, $auszahlung)\n2. Dynamischer Betreff + persönliche Anrede mit optionalem Titel\n3. Haushaltsliste (#foreach) + Bedarfsentscheidung\n4. Optionale Bausteine (Mitwirkung, Betreuung) + Rechtsbehelfsbelehrung",
+        coach: {
+          analogy:
+            "Lasst euch hier Zeit! Deine Mutter diktiert die Bescheid-Struktur aus ihrer Sozialamt-Erfahrung und tippt – das Probleme-Panel unten fängt Tippfehler sofort ab.",
+          pitfall:
+            "Denkt bei $gesamt an + $bedarf.mehrbedarf, damit auch Fall D (Familie Demir) auf den Cent genau stimmt!",
+          question:
+            "„Klick jetzt rechts einmal alle 6 Fälle von Fall A bis Fall F durch – sieht jeder einzelne wie ein druckfertiger Bescheid aus?“"
+        },
+        task:
+          "Baut den kompletten Bescheid fertig: Berechnet $gesamt (inkl. Mehrbedarf) und $auszahlung, schreibt Betreff & persönliche Anrede, Entscheidung (Bewilligung/Ablehnung), Haushaltsliste (#foreach) sowie die optionalen Bausteine (Mitwirkung, Betreuung, Rechtsbehelfsbelehrung).",
+        starter:
+          "## Berechnungen vorab:\n#set($gesamt = $bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf)\n#set($auszahlung = $gesamt - $bedarf.einkommen)\n\n## 1. Betreff:\n#if($auszahlung > 0)\nBewilligungsbescheid nach $fall.rechtskreis ($fall.kapitel)\n#else\nAblehnungsbescheid nach $fall.rechtskreis ($fall.kapitel)\n#end\n\n## 2. Persönliche Anrede:\n\n\n## 3. Entscheidung & Auszahlungsbetrag:\n\n\n## 4. Haushaltsmitglieder (#foreach):\n\n\n## 5. Optionale Hinweise & Rechtsbehelfsbelehrung:\n",
+        hints: [
+          "Nutzt eure Bausteine aus Lektion 3 (Anrede), Lektion 5 (Bewilligung/Ablehnung), Lektion 6 (#foreach über $haushalt) und Lektion 7 (#parse).",
+          "Prüft im Probleme-Panel, dass 0 Fehler und 0 Hinweise angezeigt werden – und testet alle 6 Musterfälle!"
+        ],
+        solution:
+          '#set($gesamt = $bedarf.regelsatz + $bedarf.kdu + $bedarf.mehrbedarf)\n#set($auszahlung = $gesamt - $bedarf.einkommen)\n#if($auszahlung > 0)\nBewilligungsbescheid nach $fall.rechtskreis ($fall.kapitel)\n#else\nAblehnungsbescheid nach $fall.rechtskreis ($fall.kapitel)\n#end\n\n#if($person.anrede == "Frau")\nSehr geehrte Frau #if($person.titel)$person.titel #end$person.nachname,\n#else\nSehr geehrter Herr #if($person.titel)$person.titel #end$person.nachname,\n#end\n\n#if($auszahlung > 0)\nfür den Zeitraum $fall.bewilligungszeitraum bewilligen wir Ihnen Leistungen in Höhe von monatlich $number.currency($auszahlung) (Gesamtbedarf $number.currency($gesamt) abzüglich Einkommen $number.currency($bedarf.einkommen)).\n#else\nIhr Antrag für den Zeitraum $fall.bewilligungszeitraum muss leider abgelehnt werden, da Ihr Einkommen ($number.currency($bedarf.einkommen)) Ihren Gesamtbedarf ($number.currency($gesamt)) übersteigt.\n#end\n\nBerücksichtigte Personen ($haushalt.size()):\n#foreach($m in $haushalt)\n$foreach.count. $m.vorname $m.nachname ($m.rolle) – Regelsatz: $number.currency($m.regelsatz)\n#end\n\n#if($fall.unterlagenFehlen)\n#parse("hinweis_mitwirkung")\nFehlende Nachweise:\n#foreach($u in $fall.fehlendeUnterlagen)\n- $u\n#end\n\n#end\n#if($betreuer)\n#parse("hinweis_betreuer")\n\n#end\n#parse("rechtsbehelfsbelehrung")',
+        checks: [
+          {
+            label: "Keine Fehler oder unaufgelöste $-Platzhalter in allen 6 Fällen",
+            test: (results) => results.every((r) => r.ok && r.unresolved.length === 0)
+          },
+          {
+            label: "Fall A zeigt „Bewilligungsbescheid“ & „433,00 €“; Fall C zeigt „Ablehnungsbescheid“",
+            test: (results) =>
+              results[0].ok && results[0].output.includes("Bewilligungsbescheid") && results[0].output.includes("433,00 €") &&
+              results[2].ok && results[2].output.includes("Ablehnungsbescheid")
+          },
+          {
+            label: "Fall D (Großfamilie) listet alle 5 Personen & „1.836,00 €“ Auszahlung",
+            test: (results) =>
+              results[3].ok && results[3].output.includes("Mert") && results[3].output.includes("5.") && results[3].output.includes("1.836,00 €")
+          },
+          {
+            label: "Fall E (Pflegeheim) zeigt Betreuer „RA Klaus Berger“ & Mitwirkungs-Hinweis",
+            test: (results) =>
+              results[4].ok && results[4].output.includes("RA Klaus Berger") && results[4].output.includes("§ 60 SGB I")
+          },
+          {
+            label: "Alle 6 Fälle enthalten die „Rechtsbehelfsbelehrung“",
+            test: (results) => results.every((r) => r.ok && r.output.includes("Rechtsbehelfsbelehrung"))
+          }
+        ]
+      },
+      {
+        id: "sandbox",
+        day: 0,
+        num: "Freie Werkstatt",
+        shortTitle: "Freie Werkstatt",
+        title: "Freie Werkstatt: Eigene Vordrucke, Listen & Makros frei testen",
+        intro:
+          "Hier könnt ihr frei mit allen 6 Datensätzen, Listen ($haushalt, $einkuenfte, $leistungen, $fall.fehlendeUnterlagen), #macro und der VS-Code-Live-Diagnose experimentieren!",
+        example:
+          "Ideen zum Ausprobieren:\n• Alle minderjährigen Kinder im Haushalt zählen (#if($m.alter < 18))\n• Nur KdU-Positionen aus $leistungen summieren (#if($l.kategorie == \"KdU\"))\n• Eigenes #macro für eine saubere Übersichtstabelle bauen",
+        coach: {
+          analogy:
+            "Baue hier kleine „Finde-den-Fehler“-Übungen für deine Mutter ein (z. B. ein fehlendes #end oder ein § statt $) – sie kann dann mit dem Probleme-Panel lernen, Fehler selbst zu jagen!",
+          pitfall:
+            "Mit dem Tab „Falldaten“ rechts könnt ihr euch jederzeit alle Felder und Listen des aktuellen Musterfalls anzeigen lassen.",
+          question:
+            "„Welches echte Schreiben aus dem Sozialamt wollen wir hier mal als Prototyp nachbauen?“"
+        },
+        task: null,
+        starter:
+          '## Freie Werkstatt – testet Listen, Filter, Runden & Makros!\n#macro(euroZeile $titel $betrag)\n  • $titel: $number.currency($betrag)\n#end\n\n#set($kinder = 0)\n#foreach($m in $haushalt)\n  #if($m.alter < 18)\n    #set($kinder = $kinder + 1)\n  #end\n#end\n\nHaushalt von $person.vorname $person.nachname: $haushalt.size() Person(en), davon $kinder Kind(er).\n\nLeistungspositionen ($leistungen.size()):\n#foreach($l in $leistungen)\n#euroZeile($l.titel $l.betrag)\n#end',
+        hints: [],
+        solution: null,
+        checks: []
+      }
+    ];
+
+    // =========================================================================
+    // 5. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "kdn_velocity_lernstudio_v2";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("kdn_velocity_lernstudio_v1");
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return {
+        currentLessonId: "l1",
+        currentCaseIdx: 0,
+        coachMode: true,
+        viewMode: "letter",
+        fieldGroupIdx: 0,
+        completed: {},
+        drafts: {}
+      };
+    }
+
+    let state = loadState();
+    let currentHintLevel = 0;
+    let currentDiagnostics = [];
+    let acItems = [];
+    let acSelectedIdx = 0;
+    let acReplaceStart = 0;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function getCurrentLesson() {
+      return LESSONS.find((l) => l.id === state.currentLessonId) || LESSONS[0];
+    }
+
+    // =========================================================================
+    // 6. DOM REFERENCES
+    // =========================================================================
+    const els = {
+      navDay1: document.getElementById("navDay1"),
+      navDay2: document.getElementById("navDay2"),
+      navSandbox: document.getElementById("navSandbox"),
+      progressText: document.getElementById("progressText"),
+      progressBar: document.getElementById("progressBar"),
+      coachToggleBtn: document.getElementById("coachToggleBtn"),
+      coachDot: document.getElementById("coachDot"),
+      coachPanel: document.getElementById("coachPanel"),
+      coachAnalogy: document.getElementById("coachAnalogy"),
+      coachPitfall: document.getElementById("coachPitfall"),
+      coachQuestion: document.getElementById("coachQuestion"),
+      lessonBadge: document.getElementById("lessonBadge"),
+      lessonStatusBadge: document.getElementById("lessonStatusBadge"),
+      lessonTitle: document.getElementById("lessonTitle"),
+      lessonIntro: document.getElementById("lessonIntro"),
+      lessonExampleCode: document.getElementById("lessonExampleCode"),
+      taskBox: document.getElementById("taskBox"),
+      lessonTask: document.getElementById("lessonTask"),
+      lessonGoals: document.getElementById("lessonGoals"),
+      prevLessonBtn: document.getElementById("prevLessonBtn"),
+      nextLessonBtn: document.getElementById("nextLessonBtn"),
+      fieldGroupTabs: document.getElementById("fieldGroupTabs"),
+      fieldChips: document.getElementById("fieldChips"),
+      editor: document.getElementById("velocityEditor"),
+      editorHighlight: document.getElementById("editorHighlight"),
+      editorGutter: document.getElementById("editorGutter"),
+      acPopup: document.getElementById("acPopup"),
+      statusErrors: document.getElementById("statusErrors"),
+      statusWarnings: document.getElementById("statusWarnings"),
+      statusCursor: document.getElementById("statusCursor"),
+      problemsCountBadge: document.getElementById("problemsCountBadge"),
+      problemsList: document.getElementById("problemsList"),
+      checkBtn: document.getElementById("checkBtn"),
+      hintBtn: document.getElementById("hintBtn"),
+      solutionBtn: document.getElementById("solutionBtn"),
+      resetLessonBtn: document.getElementById("resetLessonBtn"),
+      feedbackContainer: document.getElementById("feedbackContainer"),
+      caseSwitcher: document.getElementById("caseSwitcher"),
+      caseSummaryStrip: document.getElementById("caseSummaryStrip"),
+      viewLetterBtn: document.getElementById("viewLetterBtn"),
+      viewRawBtn: document.getElementById("viewRawBtn"),
+      viewDataBtn: document.getElementById("viewDataBtn"),
+      letterView: document.getElementById("letterView"),
+      rawView: document.getElementById("rawView"),
+      dataView: document.getElementById("dataView"),
+      hdrAz: document.getElementById("hdrAz"),
+      hdrDate: document.getElementById("hdrDate"),
+      hdrRecipient: document.getElementById("hdrRecipient"),
+      hdrAddress: document.getElementById("hdrAddress"),
+      hdrClerk: document.getElementById("hdrClerk"),
+      hdrPhone: document.getElementById("hdrPhone"),
+      letterBody: document.getElementById("letterBody"),
+      rawOutput: document.getElementById("rawOutput"),
+      dataInspectorContent: document.getElementById("dataInspectorContent"),
+      cheatsheetBtn: document.getElementById("cheatsheetBtn"),
+      cheatsheetModal: document.getElementById("cheatsheetModal"),
+      closeCheatsheetBtn: document.getElementById("closeCheatsheetBtn"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+      mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+      closeSidebarBtn: document.getElementById("closeSidebarBtn"),
+      lessonSidebar: document.getElementById("lessonSidebar"),
+      mobileBackdrop: document.getElementById("mobileBackdrop")
+    };
+
+    // =========================================================================
+    // 7. VS-CODE EDITOR RENDERING (GUTTER, HIGHLIGHT, PROBLEMS, AUTOCOMPLETE)
+    // =========================================================================
+    function getCursorLineCol() {
+      const pos = els.editor.selectionStart || 0;
+      const before = els.editor.value.slice(0, pos);
+      const lines = before.split("\n");
+      return { line: lines.length, col: lines[lines.length - 1].length + 1 };
+    }
+
+    function updateCursorStatus() {
+      const { line, col } = getCursorLineCol();
+      els.statusCursor.textContent = `Z. ${line}, Sp. ${col}`;
+      renderGutterAndHighlight(currentDiagnostics);
+    }
+
+    function jumpToLine(lineNum, colNum = 1) {
+      const lines = els.editor.value.split("\n");
+      const targetIdx = Math.max(0, Math.min(lineNum - 1, lines.length - 1));
+      let charPos = 0;
+      for (let i = 0; i < targetIdx; i++) charPos += lines[i].length + 1;
+      charPos += Math.max(0, Math.min(colNum - 1, lines[targetIdx].length));
+      els.editor.focus();
+      els.editor.setSelectionRange(charPos, charPos);
+      const targetScroll = Math.max(0, (targetIdx - 2) * 21);
+      els.editor.scrollTop = targetScroll;
+      syncEditorScroll();
+      updateCursorStatus();
+    }
+
+    function applyQuickFix(diag) {
+      if (!diag.quickFix) return;
+      const lines = els.editor.value.split("\n");
+      const idx = diag.line - 1;
+      if (idx < 0 || idx >= lines.length) return;
+      lines[idx] = lines[idx].replace(diag.quickFix.from, diag.quickFix.to);
+      els.editor.value = lines.join("\n");
+      state.drafts[state.currentLessonId] = els.editor.value;
+      saveState();
+      renderPreview();
+      jumpToLine(diag.line, diag.col);
+    }
+
+    function syncEditorScroll() {
+      els.editorHighlight.scrollTop = els.editor.scrollTop;
+      els.editorHighlight.scrollLeft = els.editor.scrollLeft;
+      els.editorGutter.scrollTop = els.editor.scrollTop;
+    }
+
+    function renderGutterAndHighlight(diagnostics) {
+      const code = els.editor.value.replace(/\r\n/g, "\n");
+      const lines = code.split("\n");
+      const activeLine = getCursorLineCol().line;
+
+      // Group diagnostics by line
+      const byLine = new Map();
+      for (const d of diagnostics) {
+        if (!byLine.has(d.line)) byLine.set(d.line, []);
+        byLine.get(d.line).push(d);
+      }
+
+      // Render Gutter
+      let gutterHtml = "";
+      let hlHtml = "";
+      for (let i = 0; i < lines.length; i++) {
+        const ln = i + 1;
+        const lDiags = byLine.get(ln) || [];
+        const hasErr = lDiags.some((d) => d.severity === "error");
+        const hasWarn = !hasErr && lDiags.some((d) => d.severity === "warning");
+        const isActive = ln === activeLine;
+
+        const cls = [
+          "gutter-line",
+          hasErr ? "has-error" : hasWarn ? "has-warning" : "",
+          isActive ? "is-active" : ""
+        ].join(" ");
+        const dot = hasErr
+          ? `<span class="gutter-dot" style="background-color: var(--error)"></span>`
+          : hasWarn
+            ? `<span class="gutter-dot" style="background-color: var(--warning)"></span>`
+            : "";
+        gutterHtml += `<div class="${cls}">${dot}<span>${ln}</span></div>`;
+
+        hlHtml += highlightLine(lines[i], lDiags, isActive) + (i < lines.length - 1 ? "\n" : "");
+      }
+      // Trailing space/newline to match textarea scroll height
+      els.editorGutter.innerHTML = gutterHtml + `<div style="height:21px"></div>`;
+      els.editorHighlight.innerHTML = hlHtml + "\n";
+      syncEditorScroll();
+    }
+
+    function renderProblemsPanel(diagnostics) {
+      const errCount = diagnostics.filter((d) => d.severity === "error").length;
+      const warnCount = diagnostics.filter((d) => d.severity === "warning").length;
+
+      els.statusErrors.textContent = `✕ ${errCount} Fehler`;
+      els.statusErrors.style.color = errCount > 0 ? "var(--error)" : "var(--success)";
+      els.statusWarnings.textContent = `⚠ ${warnCount} Hinweise`;
+      els.statusWarnings.style.color = warnCount > 0 ? "var(--warning)" : "var(--muted-foreground)";
+      els.problemsCountBadge.textContent = String(diagnostics.length);
+
+      els.problemsList.innerHTML = "";
+      if (diagnostics.length === 0) {
+        els.problemsList.innerHTML = `
+          <div class="px-3.5 py-2.5 text-[var(--success)] flex items-center gap-2">
+            <span>✓</span>
+            <span>Keine Syntax-Fehler oder offenen Warnungen im aktuellen Musterfall!</span>
+          </div>`;
+        return;
+      }
+
+      diagnostics.forEach((d) => {
+        const row = document.createElement("div");
+        row.className = "px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 hover:bg-[var(--sidebar)] cursor-pointer transition-colors";
+        const isErr = d.severity === "error";
+        const badgeColor = isErr ? "var(--error)" : "var(--warning)";
+        const icon = isErr ? "✕" : "⚠";
+
+        const left = document.createElement("div");
+        left.className = "flex items-start gap-2 min-w-0 flex-1";
+        left.innerHTML = `
+          <span class="font-bold shrink-0" style="color:${badgeColor}">${icon}</span>
+          <div class="min-w-0">
+            <span class="font-mono text-[var(--muted-foreground)] mr-1.5">[Z. ${d.line}]</span>
+            <span class="text-[var(--foreground)]">${escapeHtml(d.message)}</span>
+          </div>
+        `;
+        left.addEventListener("click", () => jumpToLine(d.line, d.col));
+        row.appendChild(left);
+
+        if (d.quickFix) {
+          const fixBtn = document.createElement("button");
+          fixBtn.type = "button";
+          fixBtn.className = "btn-hover shrink-0 px-2 py-1 rounded border soft-primary text-[var(--primary)] font-medium text-xs cursor-pointer";
+          fixBtn.textContent = `⚡ ${d.quickFix.label}`;
+          fixBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            applyQuickFix(d);
+          });
+          row.appendChild(fixBtn);
+        }
+
+        els.problemsList.appendChild(row);
+      });
+    }
+
+    // ---- Autocomplete / IntelliSense ----
+    function hideAutocomplete() {
+      acItems = [];
+      els.acPopup.classList.add("hidden");
+      els.acPopup.innerHTML = "";
+    }
+
+    function updateAutocomplete() {
+      const pos = els.editor.selectionStart;
+      if (pos !== els.editor.selectionEnd) { hideAutocomplete(); return; }
+      const before = els.editor.value.slice(0, pos);
+      const lineStart = before.lastIndexOf("\n") + 1;
+      const linePrefix = before.slice(lineStart);
+
+      // Match trailing $... or #...
+      const varMatch = linePrefix.match(/(\$!?[A-Za-z0-9_äöüÄÖÜß.]*)$/);
+      const dirMatch = linePrefix.match(/(#[A-Za-z]*)$/);
+
+      let items = [];
+      let tokenStart = pos;
+
+      if (varMatch && varMatch[1].length >= 1) {
+        const q = varMatch[1].replace(/^\$!/, "$").toLowerCase();
+        const isQuiet = varMatch[1].startsWith("$!");
+        tokenStart = pos - varMatch[1].length;
+        items = KNOWN_PATHS
+          .filter((p) => p.toLowerCase().startsWith(q) && p.toLowerCase() !== q)
+          .slice(0, 8)
+          .map((p) => ({
+            label: isQuiet ? "$!" + p.slice(1) : p,
+            insert: isQuiet ? "$!" + p.slice(1) : p,
+            desc: "KDN.sozial-Feld / Tool"
+          }));
+      } else if (dirMatch && dirMatch[1].length >= 1) {
+        const q = dirMatch[1].toLowerCase();
+        tokenStart = pos - dirMatch[1].length;
+        items = KNOWN_DIRECTIVES
+          .filter((d) => d.label.toLowerCase().startsWith(q))
+          .slice(0, 8);
+      }
+
+      if (items.length === 0) {
+        hideAutocomplete();
+        return;
+      }
+
+      acItems = items;
+      acSelectedIdx = 0;
+      acReplaceStart = tokenStart;
+      renderAutocompletePopup();
+    }
+
+    function renderAutocompletePopup() {
+      els.acPopup.classList.remove("hidden");
+      els.acPopup.innerHTML = "";
+      acItems.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left px-3 py-1.5 text-xs flex items-center justify-between gap-2 cursor-pointer " +
+          (idx === acSelectedIdx ? "soft-primary font-semibold" : "hover:bg-[var(--sidebar)]");
+        btn.innerHTML = `<code class="font-mono text-[var(--code-foreground)]">${escapeHtml(item.label)}</code><span class="text-[var(--muted-foreground)] truncate">${escapeHtml(item.desc)}</span>`;
+        btn.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          acceptAutocomplete(idx);
+        });
+        els.acPopup.appendChild(btn);
+      });
+    }
+
+    function acceptAutocomplete(idx = acSelectedIdx) {
+      const item = acItems[idx];
+      if (!item) return;
+      const ed = els.editor;
+      const end = ed.selectionStart;
+      ed.value = ed.value.slice(0, acReplaceStart) + item.insert + ed.value.slice(end);
+      const newPos = acReplaceStart + item.insert.length;
+      ed.focus();
+      ed.setSelectionRange(newPos, newPos);
+      hideAutocomplete();
+      state.drafts[state.currentLessonId] = ed.value;
+      saveState();
+      renderPreview();
+    }
+
+    // =========================================================================
+    // 8. MAIN UI RENDERING
+    // =========================================================================
+    function renderSidebar() {
+      const renderItem = (lesson) => {
+        const active = lesson.id === state.currentLessonId;
+        const done = Boolean(state.completed[lesson.id]);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 btn-hover cursor-pointer border " +
+          (active
+            ? "soft-primary font-semibold text-[var(--foreground)]"
+            : "border-transparent hover:bg-[var(--card)] text-[var(--foreground)]");
+        btn.innerHTML = `
+          <span class="truncate">${escapeHtml(lesson.day === 0 ? "✨ " + lesson.shortTitle : lesson.num.replace("Lektion ", "") + ". " + lesson.shortTitle)}</span>
+          <span class="shrink-0 text-xs ${done ? "text-[var(--success)] font-bold" : "text-[var(--muted-foreground)]"}">
+            ${done ? "✓" : (lesson.day === 0 ? "∞" : "○")}
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          selectLesson(lesson.id);
+          closeMobileSidebar();
+        });
+        return btn;
+      };
+
+      els.navDay1.innerHTML = "";
+      els.navDay2.innerHTML = "";
+      els.navSandbox.innerHTML = "";
+
+      for (const l of LESSONS) {
+        if (l.day === 1) els.navDay1.appendChild(renderItem(l));
+        else if (l.day === 2) els.navDay2.appendChild(renderItem(l));
+        else els.navSandbox.appendChild(renderItem(l));
+      }
+
+      const mainLessons = LESSONS.filter((l) => l.day > 0);
+      const doneCount = mainLessons.filter((l) => state.completed[l.id]).length;
+      els.progressText.textContent = `${doneCount} / ${mainLessons.length}`;
+      els.progressBar.style.width = `${Math.round((doneCount / mainLessons.length) * 100)}%`;
+    }
+
+    function renderCoachToggle() {
+      if (state.coachMode) {
+        els.coachToggleBtn.className =
+          "btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border soft-accent text-[var(--foreground)] text-xs font-semibold cursor-pointer";
+        els.coachDot.style.backgroundColor = "var(--success)";
+        els.coachPanel.classList.remove("hidden");
+      } else {
+        els.coachToggleBtn.className =
+          "btn-hover inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs font-medium cursor-pointer";
+        els.coachDot.style.backgroundColor = "var(--muted-foreground)";
+        els.coachPanel.classList.add("hidden");
+      }
+    }
+
+    function renderFieldPicker() {
+      els.fieldGroupTabs.innerHTML = "";
+      FIELD_GROUPS.forEach((grp, idx) => {
+        const active = idx === state.fieldGroupIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = grp.label;
+        btn.className =
+          "px-2 py-0.5 rounded text-xs cursor-pointer btn-hover " +
+          (active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-medium"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+        btn.addEventListener("click", () => {
+          state.fieldGroupIdx = idx;
+          renderFieldPicker();
+        });
+        els.fieldGroupTabs.appendChild(btn);
+      });
+
+      const activeGroup = FIELD_GROUPS[state.fieldGroupIdx] || FIELD_GROUPS[0];
+      els.fieldChips.innerHTML = "";
+      activeGroup.fields.forEach((f) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.title = f.desc;
+        chip.className =
+          "btn-hover inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs cursor-pointer";
+        chip.innerHTML = `<code class="font-mono text-[var(--code-foreground)]">${escapeHtml(f.code)}</code><span class="text-[var(--muted-foreground)] hidden sm:inline">· ${escapeHtml(f.desc)}</span>`;
+        chip.addEventListener("click", () => insertAtCursor(f.code));
+        els.fieldChips.appendChild(chip);
+      });
+    }
+
+    function renderCaseSwitcher() {
+      els.caseSwitcher.innerHTML = "";
+      TEST_CASES.forEach((tc, idx) => {
+        const active = idx === state.currentCaseIdx;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "text-left px-2.5 py-1.5 rounded-lg border text-xs btn-hover cursor-pointer " +
+          (active
+            ? "soft-primary text-[var(--foreground)]"
+            : "border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+        btn.innerHTML = `
+          <div class="font-semibold text-[var(--foreground)] truncate">${escapeHtml(tc.shortName)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tc.tag)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state.currentCaseIdx = idx;
+          saveState();
+          renderCaseSwitcher();
+          renderPreview();
+        });
+        els.caseSwitcher.appendChild(btn);
+      });
+    }
+
+    function renderViewModeButtons() {
+      const modes = [
+        { id: "letter", btn: els.viewLetterBtn, panel: els.letterView },
+        { id: "raw", btn: els.viewRawBtn, panel: els.rawView },
+        { id: "data", btn: els.viewDataBtn, panel: els.dataView }
+      ];
+      for (const m of modes) {
+        const active = state.viewMode === m.id;
+        m.btn.className =
+          "px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors " +
+          (active
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]");
+        m.panel.classList.toggle("hidden", !active);
+      }
+    }
+
+    function renderLessonContent() {
+      const lesson = getCurrentLesson();
+      const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+
+      els.lessonBadge.textContent = lesson.num;
+      els.lessonStatusBadge.classList.toggle("hidden", !state.completed[lesson.id]);
+      els.lessonTitle.textContent = lesson.title;
+      els.lessonIntro.textContent = lesson.intro;
+      els.lessonExampleCode.textContent = lesson.example;
+
+      els.coachAnalogy.textContent = lesson.coach.analogy;
+      els.coachPitfall.textContent = lesson.coach.pitfall;
+      els.coachQuestion.textContent = lesson.coach.question;
+
+      els.prevLessonBtn.disabled = idx <= 0;
+      els.nextLessonBtn.disabled = idx >= LESSONS.length - 1;
+
+      const isSandbox = lesson.id === "sandbox";
+      els.taskBox.classList.toggle("hidden", isSandbox);
+      els.checkBtn.classList.toggle("hidden", isSandbox);
+      els.hintBtn.classList.toggle("hidden", isSandbox);
+      els.solutionBtn.classList.toggle("hidden", isSandbox);
+
+      if (!isSandbox) {
+        els.lessonTask.textContent = lesson.task;
+        els.lessonGoals.innerHTML = lesson.checks
+          .map(
+            (c, i) =>
+              `<li id="goal-${i}" class="flex items-start gap-2 text-[var(--muted-foreground)]"><span class="shrink-0">○</span><span>${escapeHtml(c.label)}</span></li>`
+          )
+          .join("");
+      }
+
+      const draft = state.drafts[lesson.id];
+      els.editor.value = draft !== undefined ? draft : lesson.starter;
+
+      currentHintLevel = 0;
+      els.feedbackContainer.classList.add("hidden");
+      els.feedbackContainer.innerHTML = "";
+      hideAutocomplete();
+
+      renderSidebar();
+      renderCoachToggle();
+      renderPreview();
+    }
+
+    function renderDataInspector(caseObj) {
+      const d = caseObj.data;
+      const sections = [
+        { title: "$person (Antragstellende Person)", obj: d.person },
+        { title: "$fall (Fall- & Bescheiddaten)", obj: d.fall },
+        { title: "$bedarf (Summen in Euro)", obj: d.bedarf },
+        { title: `$haushalt (Liste: ${d.haushalt.length} Person/en)`, obj: d.haushalt },
+        { title: `$einkuenfte (Liste: ${d.einkuenfte.length} Eintrag/Einträge)`, obj: d.einkuenfte },
+        { title: `$leistungen (Liste: ${d.leistungen.length} Position/en)`, obj: d.leistungen },
+        { title: "$betreuer (Gesetzliche Betreuung)", obj: d.betreuer ?? "(null – keine Betreuung eingetragen)" }
+      ];
+
+      els.dataInspectorContent.innerHTML =
+        sections
+          .map(
+            (s) => `
+          <div class="rounded-md border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
+            <div class="font-semibold text-[var(--primary)] font-mono">${escapeHtml(s.title)}</div>
+            <pre class="code-area m-0 p-2 rounded border border-[var(--border)] overflow-x-auto text-xs">${escapeHtml(
+              typeof s.obj === "string" ? s.obj : JSON.stringify(s.obj, null, 2)
+            )}</pre>
+          </div>`
+          )
+          .join("");
+    }
+
+    function renderPreview() {
+      const tc = TEST_CASES[state.currentCaseIdx] || TEST_CASES[0];
+      const d = tc.data;
+      const code = els.editor.value;
+
+      els.caseSummaryStrip.textContent = tc.summary;
+
+      els.hdrAz.textContent = d.fall.aktenzeichen;
+      els.hdrDate.textContent = d.fall.bescheiddatum;
+      els.hdrRecipient.textContent = [d.person.anrede, d.person.titel, d.person.vorname, d.person.nachname]
+        .filter(Boolean)
+        .join(" ");
+      els.hdrAddress.textContent = `${d.person.strasse}, ${d.person.plz} ${d.person.ort}`;
+      els.hdrClerk.textContent = d.fall.sachbearbeiter;
+      els.hdrPhone.textContent = d.fall.durchwahl;
+
+      renderDataInspector(tc);
+
+      const res = VelocityEngine.render(code, d);
+      currentDiagnostics = analyzeVelocity(code, res);
+
+      renderGutterAndHighlight(currentDiagnostics);
+      renderProblemsPanel(currentDiagnostics);
+
+      if (!res.ok) {
+        els.letterBody.innerHTML = `<span class="text-[var(--muted-foreground)] italic">Bitte zuerst den Syntax-Fehler in Zeile ${res.errorLine || 1} beheben (siehe Probleme-Panel links) – dann erscheint hier sofort wieder die Vorschau.</span>`;
+        els.rawOutput.textContent = `[Fehler in Zeile ${res.errorLine || 1}] ${res.error}`;
+        return;
+      }
+
+      let htmlBody = escapeHtml(res.output);
+      for (const tok of res.unresolved) {
+        const escTok = escapeHtml(tok);
+        htmlBody = htmlBody.split(escTok).join(`<span class="unresolved-token" title="Feld ist leer oder vertippt">${escTok}</span>`);
+      }
+
+      els.letterBody.innerHTML = htmlBody;
+      els.rawOutput.textContent = res.output;
+    }
+
+    // =========================================================================
+    // 9. INTERACTIONS
+    // =========================================================================
+    function selectLesson(id) {
+      state.currentLessonId = id;
+      saveState();
+      renderLessonContent();
+    }
+
+    function insertAtCursor(text) {
+      const ed = els.editor;
+      const start = ed.selectionStart;
+      const end = ed.selectionEnd;
+      ed.value = ed.value.slice(0, start) + text + ed.value.slice(end);
+      const newPos = start + text.length;
+      ed.focus();
+      ed.setSelectionRange(newPos, newPos);
+      state.drafts[state.currentLessonId] = ed.value;
+      saveState();
+      hideAutocomplete();
+      renderPreview();
+      updateCursorStatus();
+    }
+
+    function runLessonChecks() {
+      const lesson = getCurrentLesson();
+      if (!lesson.checks || lesson.checks.length === 0) return;
+
+      const code = els.editor.value;
+      const results = TEST_CASES.map((tc) => VelocityEngine.render(code, tc.data));
+
+      const anySyntaxErr = results.find((r) => !r.ok);
+      if (anySyntaxErr) {
+        showFeedback("error", `Syntax-Fehler in Zeile ${anySyntaxErr.errorLine || 1}`, anySyntaxErr.error);
+        jumpToLine(anySyntaxErr.errorLine || 1);
+        return;
+      }
+
+      let allPassed = true;
+      lesson.checks.forEach((chk, i) => {
+        const passed = Boolean(chk.test(results));
+        if (!passed) allPassed = false;
+        const li = document.getElementById(`goal-${i}`);
+        if (li) {
+          li.className = passed
+            ? "flex items-start gap-2 text-[var(--success)] font-medium"
+            : "flex items-start gap-2 text-[var(--error)]";
+          li.innerHTML = `<span class="shrink-0">${passed ? "✓" : "✕"}</span><span>${escapeHtml(chk.label)}</span>`;
+        }
+      });
+
+      if (allPassed) {
+        state.completed[lesson.id] = true;
+        saveState();
+        renderSidebar();
+        els.lessonStatusBadge.classList.remove("hidden");
+
+        const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+        const hasNext = idx < LESSONS.length - 1;
+        showFeedback(
+          "success",
+          "Stark gemacht! Alle Musterfälle bestanden!",
+          hasNext
+            ? "Euer Vordruck läuft über alle 6 Sozialamt-Datensätze fehlerfrei. Bereit für die nächste Lektion?"
+            : "Herzlichen Glückwunsch! Ihr habt alle 9 Lektionen gemeistert – viel Spaß in der Freien Werkstatt!"
+        );
+      } else {
+        showFeedback(
+          "warning",
+          "Fast geschafft – schaut auf die offenen Punkte oben!",
+          "Wechselt rechts einmal die verschiedenen Musterfälle (Fall A bis F) durch, dann seht ihr sofort, wo noch etwas fehlt."
+        );
+      }
+    }
+
+    function showFeedback(kind, title, message) {
+      const clsMap = { success: "soft-success", warning: "soft-warning", error: "soft-error", info: "soft-primary" };
+      const titleColor = { success: "text-[var(--success)]", warning: "text-[var(--warning)]", error: "text-[var(--error)]", info: "text-[var(--primary)]" };
+      els.feedbackContainer.className = `px-3.5 py-3 border-t border-[var(--border)] ${clsMap[kind]} space-y-1 text-xs`;
+      els.feedbackContainer.innerHTML = `
+        <div class="font-semibold ${titleColor[kind]}">${escapeHtml(title)}</div>
+        <div class="text-[var(--foreground)] leading-relaxed">${escapeHtml(message)}</div>
+      `;
+    }
+
+    function openMobileSidebar() {
+      els.lessonSidebar.classList.remove("-translate-x-full");
+      els.mobileBackdrop.classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      els.lessonSidebar.classList.add("-translate-x-full");
+      els.mobileBackdrop.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    els.editor.addEventListener("input", () => {
+      state.drafts[state.currentLessonId] = els.editor.value;
+      saveState();
+      renderPreview();
+      updateCursorStatus();
+      updateAutocomplete();
+    });
+
+    els.editor.addEventListener("scroll", syncEditorScroll);
+    els.editor.addEventListener("focus", updateCursorStatus);
+    els.editor.addEventListener("click", () => { updateCursorStatus(); hideAutocomplete(); });
+    els.editor.addEventListener("keyup", () => {
+      updateCursorStatus();
+    });
+    els.editor.addEventListener("blur", () => setTimeout(hideAutocomplete, 150));
+
+    els.editor.addEventListener("keydown", (e) => {
+      if (acItems.length > 0) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          acSelectedIdx = (acSelectedIdx + 1) % acItems.length;
+          renderAutocompletePopup();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          acSelectedIdx = (acSelectedIdx - 1 + acItems.length) % acItems.length;
+          renderAutocompletePopup();
+          return;
+        }
+        if (e.key === "Enter" || e.key === "Tab") {
+          e.preventDefault();
+          acceptAutocomplete();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          hideAutocomplete();
+          return;
+        }
+      }
+
+      if (e.key === "Tab") {
+        e.preventDefault();
+        insertAtCursor("  ");
+      }
+    });
+
+    document.querySelectorAll(".snippet-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const snippet = btn.getAttribute("data-snippet").replace(/\\n/g, "\n");
+        insertAtCursor(snippet);
+      });
+    });
+
+    els.checkBtn.addEventListener("click", runLessonChecks);
+
+    els.hintBtn.addEventListener("click", () => {
+      const lesson = getCurrentLesson();
+      if (!lesson.hints || lesson.hints.length === 0) return;
+      const hintText = lesson.hints[Math.min(currentHintLevel, lesson.hints.length - 1)];
+      showFeedback("info", `Hinweis ${Math.min(currentHintLevel + 1, lesson.hints.length)} von ${lesson.hints.length}`, hintText);
+      if (currentHintLevel < lesson.hints.length - 1) currentHintLevel++;
+    });
+
+    els.solutionBtn.addEventListener("click", () => {
+      const lesson = getCurrentLesson();
+      if (!lesson.solution) return;
+      els.editor.value = lesson.solution;
+      state.drafts[lesson.id] = lesson.solution;
+      saveState();
+      hideAutocomplete();
+      renderPreview();
+      showFeedback(
+        "info",
+        "Musterlösung geladen",
+        "Geht die Zeilen gemeinsam von oben nach unten durch und klickt rechts alle 6 Musterfälle (A–F) durch!"
+      );
+    });
+
+    els.resetLessonBtn.addEventListener("click", () => {
+      const lesson = getCurrentLesson();
+      els.editor.value = lesson.starter;
+      state.drafts[lesson.id] = lesson.starter;
+      saveState();
+      els.feedbackContainer.classList.add("hidden");
+      hideAutocomplete();
+      renderPreview();
+    });
+
+    els.coachToggleBtn.addEventListener("click", () => {
+      state.coachMode = !state.coachMode;
+      saveState();
+      renderCoachToggle();
+    });
+
+    els.prevLessonBtn.addEventListener("click", () => {
+      const idx = LESSONS.findIndex((l) => l.id === state.currentLessonId);
+      if (idx > 0) selectLesson(LESSONS[idx - 1].id);
+    });
+
+    els.nextLessonBtn.addEventListener("click", () => {
+      const idx = LESSONS.findIndex((l) => l.id === state.currentLessonId);
+      if (idx < LESSONS.length - 1) selectLesson(LESSONS[idx + 1].id);
+    });
+
+    els.viewLetterBtn.addEventListener("click", () => { state.viewMode = "letter"; saveState(); renderViewModeButtons(); });
+    els.viewRawBtn.addEventListener("click", () => { state.viewMode = "raw"; saveState(); renderViewModeButtons(); });
+    els.viewDataBtn.addEventListener("click", () => { state.viewMode = "data"; saveState(); renderViewModeButtons(); });
+
+    els.cheatsheetBtn.addEventListener("click", () => els.cheatsheetModal.classList.remove("hidden"));
+    els.closeCheatsheetBtn.addEventListener("click", () => els.cheatsheetModal.classList.add("hidden"));
+    els.cheatsheetModal.addEventListener("click", (e) => {
+      if (e.target === els.cheatsheetModal) els.cheatsheetModal.classList.add("hidden");
+    });
+
+    els.resetProgressBtn.addEventListener("click", () => {
+      state = {
+        currentLessonId: "l1",
+        currentCaseIdx: 0,
+        coachMode: state.coachMode,
+        viewMode: "letter",
+        fieldGroupIdx: 0,
+        completed: {},
+        drafts: {}
+      };
+      saveState();
+      renderFieldPicker();
+      renderCaseSwitcher();
+      renderViewModeButtons();
+      renderLessonContent();
+    });
+
+    els.mobileMenuBtn.addEventListener("click", openMobileSidebar);
+    els.closeSidebarBtn.addEventListener("click", closeMobileSidebar);
+    els.mobileBackdrop.addEventListener("click", closeMobileSidebar);
+
+    // =========================================================================
+    // 11. INIT
+    // =========================================================================
+    renderFieldPicker();
+    renderCaseSwitcher();
+    renderViewModeButtons();
+    renderLessonContent();
+    updateCursorStatus();
+
+    // =========================================================================
+    // 12. STANDALONE THEME SWITCHER (HELL / DUNKEL)
+    // =========================================================================
+    (function initTheme() {
+      const THEME_KEY = "kdn_velocity_theme";
+      const btn = document.getElementById("themeToggleBtn");
+      const label = document.getElementById("themeToggleLabel");
+      if (!btn || !label) return;
+
+      function applyTheme(t) {
+        if (t === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          label.textContent = "☀️ Hell";
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          label.textContent = "🌙 Dunkel";
+        }
+        try { localStorage.setItem(THEME_KEY, t); } catch {}
+      }
+
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch {}
+      applyTheme(saved === "dark" ? "dark" : "light");
+
+      btn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        applyTheme(isDark ? "light" : "dark");
+      });
+    })();
+  </script>
+</body>
+</html>
